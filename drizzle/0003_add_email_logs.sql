@@ -1,0 +1,6 @@
+CREATE TABLE email_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id INTEGER NOT NULL REFERENCES companies(id),
+  subject TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);

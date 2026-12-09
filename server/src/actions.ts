@@ -1,0 +1,855 @@
+// Actions for the Cold Call Dialer.
+//
+// Data model: `companies` is Brian's cold-call list, seeded once from the
+// same 305 Dental Supply USA companies he imported into HubSpot (see
+// seed-companies.ts). `call_logs` records every logged call outcome.
+// HubSpot live sync is token-gated: until Brian pastes a private-app token
+// in the app, syncHubSpot reports `not_connected` honestly and the seeded
+// list (identical to what's in his HubSpot) is what he dials from.
+
+import { defineAction, z, type ActionsModule, type Ctx } from "./sdk";
+import { asc, desc, eq } from "drizzle-orm";
+import * as schema from "./schema";
+import { SEED_COMPANIES } from "./seed-companies";
+
+const statusEnum = z.enum([
+  "new",
+  "called",
+  "callback",
+  "interested",
+  "not_interested",
+  "do_not_call",
+]);
+
+const outcomeEnum = z.enum([
+  "spoke",
+  "no_answer",
+  "voicemail",
+  "interested",
+  "not_interested",
+  "callback",
+  "wrong_number",
+  "do_not_call",
+]);
+
+const companyShape = z.object({
+  id: z.number(),
+  name: z.string(),
+  address: z.string(),
+  city: z.string(),
+  state: z.string(),
+  zip: z.string(),
+  phone: z.string(),
+  dentist: z.string(),
+  specialty: z.string(),
+  email: z.string(),
+  status: statusEnum,
+  lastCalledAt: z.string().nullable(),
+  callCount: z.number(),
+  lastOutcome: outcomeEnum.nullable(),
+  emailCount: z.number(),
+  lastEmailedAt: z.string().nullable(),
+});
+
+const dialerResponse = z.object({
+  companies: z.array(companyShape),
+  stats: z.object({
+    total: z.number(),
+    remaining: z.number(),
+    calledToday: z.number(),
+    callbacks: z.number(),
+    interested: z.number(),
+    emailedToday: z.number(),
+    withEmail: z.number(),
+  }),
+  hubspot: z.object({
+    connected: z.boolean(),
+    lastSyncedAt: z.string().nullable(),
+  }),
+});
+
+const okResponse = z.object({ ok: z.literal(true) });
+
+const syncResponse = z.object({
+  status: z.enum(["ok", "not_connected", "error"]),
+  message: z.string(),
+  upserted: z.number(),
+});
+
+// Outcome -> company status after logging a call with that outcome.
+const OUTCOME_TO_STATUS: Record<
+  z.infer<typeof outcomeEnum>,
+  z.infer<typeof statusEnum>
+> = {
+  spoke: "called",
+  no_answer: "called",
+  voicemail: "called",
+  interested: "interested",
+  not_interested: "not_interested",
+  callback: "callback",
+  wrong_number: "called",
+  do_not_call: "do_not_call",
+};
+
+function digits(phone: string): string {
+  return phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+}
+
+// Duplicate key: same practice name + same phone + same street address
+// (all normalized) counts as the same prospect.
+function dupeKey(name: string, phone: string, address: string): string {
+  const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+  return `${norm(name)}|${digits(phone)}|${norm(address)}`;
+}
+
+const prospectInput = z.object({
+  name: z.string().trim().min(1).max(200),
+  phone: z.string().trim().min(7).max(30),
+  address: z.string().trim().max(300).default(""),
+  city: z.string().trim().max(80).default(""),
+  state: z.string().trim().max(80).default(""),
+  zip: z.string().trim().max(20).default(""),
+  dentist: z.string().trim().max(200).default(""),
+  specialty: z.string().trim().max(120).default(""),
+  email: z.string().trim().max(200).default(""),
+});
+
+const addCompanyResponse = z.object({
+  status: z.enum(["added", "duplicate"]),
+  id: z.number().nullable(),
+  message: z.string(),
+});
+
+// Best-effort live push to HubSpot. These run only when Brian has saved a
+// private-app token in the app; every failure is swallowed so a HubSpot
+// hiccup never blocks logging a call or adding a prospect locally.
+async function hubspotPushCompany(
+  token: string,
+  fields: {
+    name: string;
+    phone: string;
+    address: string;
+    city: string;
+    state: string;
+    zip: string;
+  },
+): Promise<string | null> {
+  try {
+    const res = await fetch("https://api.hubapi.com/crm/v3/objects/companies", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        properties: {
+          name: fields.name,
+          phone: fields.phone,
+          address: fields.address,
+          city: fields.city,
+          state: fields.state,
+          zip: fields.zip,
+        },
+      }),
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { id?: string };
+    return body.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function hubspotPushCallNote(
+  token: string,
+  hubspotCompanyId: string,
+  outcome: string,
+  note: string,
+): Promise<void> {
+  try {
+    const bodyText =
+      `Cold call logged from the dialer — outcome: ${outcome}` +
+      (note ? ` — ${note}` : "");
+    await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        properties: { hs_note_body: bodyText },
+        associations: [
+          {
+            to: { id: hubspotCompanyId },
+            types: [
+              {
+                associationCategory: "HUBSPOT_DEFINED",
+                associationTypeId: 190, // note -> company
+              },
+            ],
+          },
+        ],
+      }),
+    });
+  } catch {
+    // Best-effort only; the local call log is the source of truth here.
+  }
+}
+
+async function getSetting(ctx: Ctx, key: string): Promise<string | null> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db
+    .select()
+    .from(schema.settings)
+    .where(eq(schema.settings.key, key))
+    .limit(1);
+  return rows[0]?.value ?? null;
+}
+
+export const Actions = {
+  importCompanies: defineAction({
+    description:
+      "Seeds the dialer with Brian's 305 Dental Supply USA companies (the list already in his HubSpot) the first time it runs; a no-op after that.",
+    request: z.object({}),
+    response: z.object({ inserted: z.number(), total: z.number() }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const existing = await db
+        .select({ id: schema.companies.id })
+        .from(schema.companies)
+        .limit(1);
+      if (existing.length > 0) {
+        const all = await db
+          .select({ id: schema.companies.id })
+          .from(schema.companies);
+        return { inserted: 0, total: all.length };
+      }
+      const now = Date.now();
+      const CHUNK = 50;
+      for (let i = 0; i < SEED_COMPANIES.length; i += CHUNK) {
+        const chunk = SEED_COMPANIES.slice(i, i + CHUNK);
+        await db.insert(schema.companies).values(
+          chunk.map((c) => ({
+            name: c.name,
+            address: c.address,
+            city: c.city,
+            state: c.state,
+            zip: c.zip,
+            phone: c.phone,
+            dentist: c.dentist,
+            specialty: c.specialty,
+            email: c.email,
+            status: "new" as const,
+            createdAt: now,
+          })),
+        );
+      }
+      ctx.invalidateQueries();
+      return { inserted: SEED_COMPANIES.length, total: SEED_COMPANIES.length };
+    },
+  }),
+
+  getDialer: defineAction({
+    description:
+      "Returns the full call queue (companies with status and call counts), today's stats, and HubSpot connection state.",
+    request: z.object({}),
+    response: dialerResponse,
+    async handler(ctx): Promise<z.infer<typeof dialerResponse>> {
+      const db = ctx.db<typeof schema>();
+      const rows = await db
+        .select()
+        .from(schema.companies)
+        .orderBy(asc(schema.companies.name));
+      const logs = await db
+        .select()
+        .from(schema.callLogs)
+        .orderBy(desc(schema.callLogs.createdAt));
+
+      const counts = new Map<number, number>();
+      const lastOutcome = new Map<number, z.infer<typeof outcomeEnum>>();
+      for (const log of logs) {
+        counts.set(log.companyId, (counts.get(log.companyId) ?? 0) + 1);
+        if (!lastOutcome.has(log.companyId)) {
+          lastOutcome.set(log.companyId, log.outcome);
+        }
+      }
+      const emailLogsRows = await db
+        .select()
+        .from(schema.emailLogs)
+        .orderBy(desc(schema.emailLogs.createdAt));
+      const emailCounts = new Map<number, number>();
+      const lastEmailed = new Map<number, number>();
+      for (const elog of emailLogsRows) {
+        emailCounts.set(elog.companyId, (emailCounts.get(elog.companyId) ?? 0) + 1);
+        if (!lastEmailed.has(elog.companyId)) lastEmailed.set(elog.companyId, elog.createdAt);
+      }
+
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      const calledToday = logs.filter(
+        (l) => l.createdAt >= startOfToday.getTime(),
+      ).length;
+      const emailedToday = emailLogsRows.filter(
+        (l) => l.createdAt >= startOfToday.getTime(),
+      ).length;
+
+      const token = await getSetting(ctx, "hubspot_token");
+      const lastSynced = await getSetting(ctx, "hubspot_last_synced_at");
+
+      return {
+        companies: rows.map((r) => ({
+          id: r.id,
+          name: r.name,
+          address: r.address,
+          city: r.city,
+          state: r.state,
+          zip: r.zip,
+          phone: r.phone,
+          dentist: r.dentist,
+          specialty: r.specialty,
+          email: r.email,
+          status: r.status,
+          lastCalledAt: r.lastCalledAt
+            ? new Date(r.lastCalledAt).toISOString()
+            : null,
+          callCount: counts.get(r.id) ?? 0,
+          lastOutcome: lastOutcome.get(r.id) ?? null,
+          emailCount: emailCounts.get(r.id) ?? 0,
+          lastEmailedAt: lastEmailed.has(r.id)
+            ? new Date(lastEmailed.get(r.id) as number).toISOString()
+            : null,
+        })),
+        stats: {
+          total: rows.length,
+          remaining: rows.filter((r) => r.status === "new").length,
+          calledToday,
+          callbacks: rows.filter((r) => r.status === "callback").length,
+          interested: rows.filter((r) => r.status === "interested").length,
+          emailedToday,
+          withEmail: rows.filter((r) => r.email.trim().length > 3).length,
+        },
+        hubspot: {
+          connected: token != null && token.length > 0,
+          lastSyncedAt: lastSynced,
+        },
+      };
+    },
+  }),
+
+  logCall: defineAction({
+    description:
+      "Logs the outcome of a call to a company, updates the company's status, and stamps its last-called time.",
+    request: z.object({
+      companyId: z.number().int().positive(),
+      outcome: outcomeEnum,
+      note: z.string().trim().max(500).default(""),
+    }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      const now = Date.now();
+      await db.insert(schema.callLogs).values({
+        companyId: args.companyId,
+        outcome: args.outcome,
+        note: args.note,
+        createdAt: now,
+      });
+      await db
+        .update(schema.companies)
+        .set({ status: OUTCOME_TO_STATUS[args.outcome], lastCalledAt: now })
+        .where(eq(schema.companies.id, args.companyId));
+      // Live push: if HubSpot is connected in-app, drop a note with the
+      // outcome on the company in HubSpot right away.
+      const token = await getSetting(ctx, "hubspot_token");
+      if (token) {
+        const rows = await db
+          .select({ hubspotId: schema.companies.hubspotId })
+          .from(schema.companies)
+          .where(eq(schema.companies.id, args.companyId))
+          .limit(1);
+        const hsId = rows[0]?.hubspotId;
+        if (hsId) {
+          await hubspotPushCallNote(token, hsId, args.outcome, args.note);
+        }
+      }
+      ctx.invalidateQueries();
+      return { ok: true as const };
+    },
+  }),
+
+  logEmail: defineAction({
+    description:
+      "Logs that Brian opened a Gmail compose to email a company from the dialer, so the practice shows an emailed count and last-emailed time.",
+    request: z.object({
+      companyId: z.number().int().positive(),
+      subject: z.string().trim().max(300).default(""),
+    }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      await db.insert(schema.emailLogs).values({
+        companyId: args.companyId,
+        subject: args.subject,
+        createdAt: Date.now(),
+      });
+      // Best-effort HubSpot note, same as calls, when connected in-app.
+      const token = await getSetting(ctx, "hubspot_token");
+      if (token) {
+        const rows = await db
+          .select({ hubspotId: schema.companies.hubspotId })
+          .from(schema.companies)
+          .where(eq(schema.companies.id, args.companyId))
+          .limit(1);
+        const hsId = rows[0]?.hubspotId;
+        if (hsId) {
+          await hubspotPushCallNote(token, hsId, "emailed via Gmail", args.subject);
+        }
+      }
+      ctx.invalidateQueries();
+      return { ok: true as const };
+    },
+  }),
+
+  logBulkEmail: defineAction({
+    description:
+      "Logs a bulk Gmail open (one BCC batch or a send-all run) for many companies at once, so each practice shows an emailed count and last-emailed time.",
+    request: z.object({
+      companyIds: z.array(z.number().int().positive()).min(1).max(400),
+      subject: z.string().trim().max(300).default(""),
+    }),
+    response: z.object({ logged: z.number() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const now = Date.now();
+      let logged = 0;
+      // Insert in small chunks to keep each statement light.
+      for (const companyId of args.companyIds) {
+        await db.insert(schema.emailLogs).values({
+          companyId,
+          subject: args.subject,
+          createdAt: now,
+        });
+        logged++;
+      }
+      ctx.invalidateQueries();
+      return { logged };
+    },
+  }),
+
+  listRecentEmails: defineAction({
+    description: "Lists the most recent emails opened from the dialer, newest first.",
+    request: z.object({ limit: z.number().int().positive().max(100).default(30) }),
+    response: z.object({
+      emails: z.array(
+        z.object({
+          id: z.number(),
+          companyName: z.string(),
+          companyEmail: z.string(),
+          subject: z.string(),
+          createdAt: z.string(),
+        }),
+      ),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const logs = await db
+        .select()
+        .from(schema.emailLogs)
+        .orderBy(desc(schema.emailLogs.createdAt))
+        .limit(args.limit);
+      const companyRows = await db
+        .select({ id: schema.companies.id, name: schema.companies.name, email: schema.companies.email })
+        .from(schema.companies);
+      const byId = new Map(companyRows.map((c) => [c.id, c]));
+      return {
+        emails: logs.map((l) => ({
+          id: l.id,
+          companyName: byId.get(l.companyId)?.name ?? "Unknown company",
+          companyEmail: byId.get(l.companyId)?.email ?? "",
+          subject: l.subject,
+          createdAt: new Date(l.createdAt).toISOString(),
+        })),
+      };
+    },
+  }),
+
+  setCompanyStatus: defineAction({
+    description:
+      "Manually sets a company's status (e.g. back to New, or Do not call) without logging a call.",
+    request: z.object({
+      companyId: z.number().int().positive(),
+      status: statusEnum,
+    }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      await db
+        .update(schema.companies)
+        .set({ status: args.status })
+        .where(eq(schema.companies.id, args.companyId));
+      ctx.invalidateQueries();
+      return { ok: true as const };
+    },
+  }),
+
+  addCompany: defineAction({
+    description:
+      "Adds one new prospect (dental practice) to the call list, skipping it as a duplicate when a company with the same name, phone, and street address already exists.",
+    request: prospectInput,
+    response: addCompanyResponse,
+    async handler(ctx, args): Promise<z.infer<typeof addCompanyResponse>> {
+      const db = ctx.db<typeof schema>();
+      const existing = await db
+        .select({
+          id: schema.companies.id,
+          name: schema.companies.name,
+          phone: schema.companies.phone,
+          address: schema.companies.address,
+        })
+        .from(schema.companies);
+      const key = dupeKey(args.name, args.phone, args.address);
+      const dupe = existing.find(
+        (c) => dupeKey(c.name, c.phone, c.address) === key,
+      );
+      if (dupe) {
+        return {
+          status: "duplicate" as const,
+          id: dupe.id,
+          message: `"${dupe.name}" with that phone and address is already on the list — skipped so it isn't added twice.`,
+        };
+      }
+      const result = await db
+        .insert(schema.companies)
+        .values({
+          name: args.name,
+          phone: args.phone,
+          address: args.address,
+          city: args.city,
+          state: args.state,
+          zip: args.zip,
+          dentist: args.dentist,
+          specialty: args.specialty,
+          email: args.email,
+          status: "new",
+          createdAt: Date.now(),
+        })
+        .returning({ id: schema.companies.id });
+      const inserted = result[0];
+      if (!inserted) throw new Error("addCompany: insert returned no rows");
+      // Live push: if HubSpot is connected in-app, create the company
+      // there too and remember its HubSpot id for later call notes.
+      const token = await getSetting(ctx, "hubspot_token");
+      if (token) {
+        const hsId = await hubspotPushCompany(token, {
+          name: args.name,
+          phone: args.phone,
+          address: args.address,
+          city: args.city,
+          state: args.state,
+          zip: args.zip,
+        });
+        if (hsId) {
+          await db
+            .update(schema.companies)
+            .set({ hubspotId: hsId })
+            .where(eq(schema.companies.id, inserted.id));
+        }
+      }
+      ctx.invalidateQueries();
+      return {
+        status: "added" as const,
+        id: inserted.id,
+        message: `${args.name} added to the call list.`,
+      };
+    },
+  }),
+
+  importProspects: defineAction({
+    description:
+      "Imports a batch of new prospects at once (from a CSV the user picks in the app), skipping any whose name + phone + street address matches a company already on the list or another row in the same batch.",
+    request: z.object({
+      rows: z.array(prospectInput).min(1).max(1000),
+    }),
+    response: z.object({
+      inserted: z.number(),
+      duplicates: z.number(),
+      duplicateNames: z.array(z.string()),
+      total: z.number(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const existing = await db
+        .select({
+          name: schema.companies.name,
+          phone: schema.companies.phone,
+          address: schema.companies.address,
+        })
+        .from(schema.companies);
+      const seen = new Set(
+        existing.map((c) => dupeKey(c.name, c.phone, c.address)),
+      );
+      let inserted = 0;
+      let duplicates = 0;
+      const duplicateNames: string[] = [];
+      const now = Date.now();
+      for (const row of args.rows) {
+        const key = dupeKey(row.name, row.phone, row.address);
+        if (seen.has(key)) {
+          duplicates++;
+          if (duplicateNames.length < 20) duplicateNames.push(row.name);
+          continue;
+        }
+        seen.add(key);
+        await db.insert(schema.companies).values({
+          name: row.name,
+          phone: row.phone,
+          address: row.address,
+          city: row.city,
+          state: row.state,
+          zip: row.zip,
+          dentist: row.dentist,
+          specialty: row.specialty,
+          email: row.email,
+          status: "new",
+          createdAt: now,
+        });
+        inserted++;
+      }
+      if (inserted > 0) ctx.invalidateQueries();
+      return { inserted, duplicates, duplicateNames, total: args.rows.length };
+    },
+  }),
+
+  exportProspects: defineAction({
+    description:
+      "Returns every prospect on the list as a HubSpot-import-ready CSV with the same columns used for Brian's earlier HubSpot imports (Company name, Street Address, City, State/Region, Postal Code, Phone Number, Dentist(s), Specialty / Type, Email).",
+    request: z.object({}),
+    response: z.object({ csv: z.string(), count: z.number() }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db
+        .select()
+        .from(schema.companies)
+        .orderBy(asc(schema.companies.name));
+      const esc = (v: string) =>
+        /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+      const header =
+        "Company name,Street Address,City,State/Region,Postal Code,Phone Number,Dentist(s),Specialty / Type,Email";
+      const lines = rows.map((r) =>
+        [
+          r.name,
+          r.address,
+          r.city,
+          r.state,
+          r.zip,
+          r.phone,
+          r.dentist,
+          r.specialty,
+          r.email,
+        ]
+          .map(esc)
+          .join(","),
+      );
+      return { csv: [header, ...lines].join("\n") + "\n", count: rows.length };
+    },
+  }),
+
+  listRecentCalls: defineAction({
+    description:
+      "Lists the most recent logged calls across all companies, newest first.",
+    request: z.object({
+      limit: z.number().int().positive().max(100).default(30),
+    }),
+    response: z.object({
+      calls: z.array(
+        z.object({
+          id: z.number(),
+          companyName: z.string(),
+          outcome: outcomeEnum,
+          note: z.string(),
+          createdAt: z.string(),
+        }),
+      ),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const logs = await db
+        .select()
+        .from(schema.callLogs)
+        .orderBy(desc(schema.callLogs.createdAt))
+        .limit(args.limit);
+      const companyRows = await db
+        .select({ id: schema.companies.id, name: schema.companies.name })
+        .from(schema.companies);
+      const names = new Map(companyRows.map((c) => [c.id, c.name]));
+      return {
+        calls: logs.map((l) => ({
+          id: l.id,
+          companyName: names.get(l.companyId) ?? "Unknown company",
+          outcome: l.outcome,
+          note: l.note,
+          createdAt: new Date(l.createdAt).toISOString(),
+        })),
+      };
+    },
+  }),
+
+  saveHubSpotToken: defineAction({
+    description:
+      "Saves Brian's HubSpot private-app token server-side so the dialer can sync with his HubSpot companies. The token is never sent back to the client.",
+    request: z.object({ token: z.string().trim().min(10).max(300) }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      await db
+        .insert(schema.settings)
+        .values({ key: "hubspot_token", value: args.token })
+        .onConflictDoUpdate({
+          target: schema.settings.key,
+          set: { value: args.token },
+        });
+      ctx.invalidateQueries();
+      return { ok: true as const };
+    },
+  }),
+
+  disconnectHubSpot: defineAction({
+    description: "Removes the saved HubSpot token from the dialer.",
+    request: z.object({}),
+    response: okResponse,
+    async handler(ctx): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      await db
+        .delete(schema.settings)
+        .where(eq(schema.settings.key, "hubspot_token"));
+      ctx.invalidateQueries();
+      return { ok: true as const };
+    },
+  }),
+
+  syncHubSpot: defineAction({
+    description:
+      "Pulls companies from Brian's HubSpot via the CRM API using his saved private-app token and upserts them into the call list. Reports not_connected when no token is saved.",
+    request: z.object({}),
+    response: syncResponse,
+    async handler(ctx): Promise<z.infer<typeof syncResponse>> {
+      const token = await getSetting(ctx, "hubspot_token");
+      if (!token) {
+        return {
+          status: "not_connected" as const,
+          message:
+            "No HubSpot token saved yet. Paste a private-app token above to turn on live sync.",
+          upserted: 0,
+        };
+      }
+      const db = ctx.db<typeof schema>();
+      try {
+        const existing = await db.select().from(schema.companies);
+        const byHubspotId = new Map(
+          existing
+            .filter((c) => c.hubspotId)
+            .map((c) => [c.hubspotId as string, c]),
+        );
+        const byPhone = new Map(
+          existing.map((c) => [digits(c.phone), c]),
+        );
+
+        let after: string | undefined;
+        let upserted = 0;
+        for (let page = 0; page < 25; page++) {
+          const url = new URL(
+            "https://api.hubapi.com/crm/v3/objects/companies",
+          );
+          url.searchParams.set(
+            "properties",
+            "name,phone,city,state,zip,address,domain",
+          );
+          url.searchParams.set("limit", "100");
+          if (after) url.searchParams.set("after", after);
+          const res = await fetch(url.toString(), {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!res.ok) {
+            return {
+              status: "error" as const,
+              message: `HubSpot said ${res.status} ${res.statusText}. Check the token and its company read scope, then try again.`,
+              upserted,
+            };
+          }
+          const body = (await res.json()) as {
+            results?: Array<{
+              id: string;
+              properties?: Record<string, string | null>;
+            }>;
+            paging?: { next?: { after?: string } };
+          };
+          const results = body.results ?? [];
+          for (const item of results) {
+            const p = item.properties ?? {};
+            const name = (p.name ?? "").trim();
+            const phone = (p.phone ?? "").trim();
+            if (!name || !phone) continue;
+            const fields = {
+              hubspotId: item.id,
+              name,
+              phone,
+              address: (p.address ?? "").trim(),
+              city: (p.city ?? "").trim(),
+              state: (p.state ?? "").trim(),
+              zip: (p.zip ?? "").trim(),
+              email: "",
+            };
+            const match =
+              byHubspotId.get(item.id) ?? byPhone.get(digits(phone));
+            if (match) {
+              await db
+                .update(schema.companies)
+                .set({
+                  hubspotId: fields.hubspotId,
+                  name: fields.name,
+                  phone: fields.phone,
+                  address: fields.address || match.address,
+                  city: fields.city || match.city,
+                  state: fields.state || match.state,
+                  zip: fields.zip || match.zip,
+                })
+                .where(eq(schema.companies.id, match.id));
+            } else {
+              await db.insert(schema.companies).values({
+                ...fields,
+                dentist: "",
+                specialty: "",
+                status: "new",
+                createdAt: Date.now(),
+              });
+            }
+            upserted++;
+          }
+          after = body.paging?.next?.after;
+          if (!after) break;
+        }
+
+        const stamp = new Date().toISOString();
+        await db
+          .insert(schema.settings)
+          .values({ key: "hubspot_last_synced_at", value: stamp })
+          .onConflictDoUpdate({
+            target: schema.settings.key,
+            set: { value: stamp },
+          });
+        ctx.invalidateQueries();
+        return {
+          status: "ok" as const,
+          message: `Synced ${upserted} companies from HubSpot.`,
+          upserted,
+        };
+      } catch (err) {
+        return {
+          status: "error" as const,
+          message: `Couldn't reach HubSpot: ${err instanceof Error ? err.message : String(err)}`,
+          upserted: 0,
+        };
+      }
+    },
+  }),
+} satisfies ActionsModule;
