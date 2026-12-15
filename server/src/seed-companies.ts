@@ -1,8 +1,17 @@
-// Brian's Dental Supply USA prospect list — exported live from the Cold
-// Call Dialer app on Dec 9, 2026 (the exportProspects action: the same 305
-// companies as in his HubSpot, including the field updates and merges the
-// HubSpot sync applied after the original import). Consumed once by the
-// importCompanies seed action; never re-applied over edits.
+// Brian's Dental Supply USA prospect list — 575 companies.
+// The first 305 are the live export from the Cold Call Dialer app on
+// Dec 9, 2026 (the exportProspects action: the same 305 companies as in
+// his HubSpot, including the field updates and merges the HubSpot sync
+// applied after the original import). The other 270 are HubSpot batches
+// 4 + 5 (Dec 9, 2026; 146 + 123 new companies, 60 with email) plus one
+// extra Ladera Ranch location of Newport Oral Surgery from the original
+// batches, matched by name + phone + address so nothing duplicates.
+// Two HubSpot rows were left out on purpose — they are the same office
+// as a company already in the list, just under another name:
+// "Christina M. Nguyen, DDS" (same office/phone as Dana Point Dentistry
+// (Meachum Dental)) and "Honest Oral Surgeon" (same phone as Blair G Ota
+// Inc). Consumed once by the importCompanies seed action; never
+// re-applied over edits.
 
 export interface SeedCompany {
   name: string;
@@ -18,6 +27,50 @@ export interface SeedCompany {
 
 export const SEED_COMPANIES: SeedCompany[] = [
  {
+  "name": "123 Dental",
+  "address": "1641 E 17th St Ste B",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 542-7400",
+  "dentist": "Tommy Le",
+  "specialty": "General / Pediatric",
+  "email": "tommycledds@gmail.com",
+ },
+ {
+  "name": "4M Dental Implant Center",
+  "address": "414 S Anaheim Hills Rd",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 974-5223",
+  "dentist": "Saeid Mohtashami",
+  "specialty": "Implants",
+  "email": "",
+ },
+ {
+  "name": "7 Day Dental",
+  "address": "24310 Moulton Pkwy # C1",
+  "city": "Laguna Woods",
+  "state": "CA",
+  "zip": "92637",
+  "phone": "(949) 859-3988",
+  "dentist": "Dr. Christine Chung",
+  "specialty": "Implants / Periodontics",
+  "email": "lagunawoods@7daydental.com",
+ },
+ {
+  "name": "A Family Dentistry",
+  "address": "4972 Lakeview Ave",
+  "city": "Yorba Linda",
+  "state": "CA",
+  "zip": "92886",
+  "phone": "(714) 777-2458",
+  "dentist": "Dr. Todd Auerbach",
+  "specialty": "General",
+  "email": "",
+ },
+ {
   "name": "A. Allan Young, DDS",
   "address": "657 Camino De Los Mares",
   "city": "San Clemente",
@@ -26,7 +79,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 496-1221",
   "dentist": "Dr. Andrew Allan Young; Dr. David Buchan",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "A. Stephen Heller, DMD",
@@ -37,7 +90,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 830-4270",
   "dentist": "Dr. A. Stephen Heller",
   "specialty": "Endodontics / Periodontics",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Aava Dental of Foothill Ranch",
+  "address": "27462 Portola Pkwy Suite 205",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 830-2355",
+  "dentist": "Jason Ballou",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Ace Dental Specialties",
+  "address": "2949 N Brea Blvd a2",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92835",
+  "phone": "(714) 987-3121",
+  "dentist": "not found",
+  "specialty": "Prosthodontics / Periodontics / Implants / Oral Surgery",
+  "email": "",
+ },
+ {
+  "name": "Acevedo Dental Group",
+  "address": "2800 N Main St # 1010",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 617-7979",
+  "dentist": "",
+  "specialty": "General / Cosmetic / Implants",
+  "email": "",
  },
  {
   "name": "Adam Vaghari, DDS",
@@ -48,7 +134,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 499-8155",
   "dentist": "Dr. Adam Vaghari",
   "specialty": "General / Cosmetic",
-  "email": "info@lagunadentalstudio.com"
+  "email": "info@lagunadentalstudio.com",
  },
  {
   "name": "Advanced Dental",
@@ -59,7 +145,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 289-9993",
   "dentist": "Dr. Chitra Tiruveedula",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Advanced Dental Concepts",
@@ -70,7 +156,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 620-4057",
   "dentist": "",
   "specialty": "General",
-  "email": "info@adclaguna.com"
+  "email": "info@adclaguna.com",
+ },
+ {
+  "name": "Advanced Dental Group",
+  "address": "3662 Katella Ave #202",
+  "city": "Los Alamitos",
+  "state": "CA",
+  "zip": "90720",
+  "phone": "(562) 455-1310",
+  "dentist": "Dr. Dalia Niknam; Dr. Bijan Eshagh Zadeh",
+  "specialty": "General / Oral Surgery / Implants",
+  "email": "",
  },
  {
   "name": "Advanced Orthodontic Center",
@@ -81,7 +178,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 855-2060",
   "dentist": "Dr. Siamak Veshkini",
   "specialty": "Orthodontics",
-  "email": "info@advancedorthodonticcenter.com"
+  "email": "info@advancedorthodonticcenter.com",
  },
  {
   "name": "Aesthetic Dental Designs",
@@ -92,7 +189,51 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 643-6733",
   "dentist": "",
   "specialty": "Cosmetic",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Affinity Dental Center",
+  "address": "1920 E 17th St Ste 100",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 953-6881",
+  "dentist": "Arnel Eugenio; Peter Kim",
+  "specialty": "General / Implants",
+  "email": "info@affinitydentalcenter.com",
+ },
+ {
+  "name": "Akemi Arzouman, DDS",
+  "address": "705 W La Veta Ave Ste 104",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92868",
+  "phone": "(714) 744-9100",
+  "dentist": "Dr. Akemi Arzouman",
+  "specialty": "Periodontics",
+  "email": "",
+ },
+ {
+  "name": "Alamitos Oral Surgery",
+  "address": "4582 Katella Ave",
+  "city": "Los Alamitos",
+  "state": "CA",
+  "zip": "90720",
+  "phone": "(562) 598-4683",
+  "dentist": "Dr. Heena Chandra; Dr. Lee Pham",
+  "specialty": "Oral Surgery / Implants",
+  "email": "alamitosoralsurgery@gmail.com",
+ },
+ {
+  "name": "Alethea Dental Spa",
+  "address": "24361 El Toro Rd Suite 110",
+  "city": "Laguna Woods",
+  "state": "CA",
+  "zip": "92637",
+  "phone": "(949) 328-9215",
+  "dentist": "Dr. Lakshmi Killampalli",
+  "specialty": "General / Cosmetic",
+  "email": "aletheaDentalspa@gmail.com",
  },
  {
   "name": "Alice P. Moran, DMD, APC",
@@ -103,7 +244,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 361-4867",
   "dentist": "Dr. Alice P. Moran",
   "specialty": "Dental clinic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Alicia Orthodontic and Pediatric Dental Specialties",
@@ -114,7 +255,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 586-9800",
   "dentist": "",
   "specialty": "Pediatric / Orthodontics",
-  "email": "mariat@socaldentalpartners.com"
+  "email": "mariat@socaldentalpartners.com",
  },
  {
   "name": "Alicia Parkway Dental",
@@ -125,7 +266,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 587-3010",
   "dentist": "",
   "specialty": "General",
-  "email": "aliciaparkwaydental@gmail.com"
+  "email": "aliciaparkwaydental@gmail.com",
  },
  {
   "name": "Alipaz Family Dental Office",
@@ -136,7 +277,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 493-0611",
   "dentist": "Dr. Anna Chung",
   "specialty": "General",
-  "email": "info@alipazfamilydentistry.com"
+  "email": "info@alipazfamilydentistry.com",
  },
  {
   "name": "Aliso Kids Dental & Orthodontics",
@@ -147,7 +288,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 643-2222",
   "dentist": "Dr. Nikki Kabra",
   "specialty": "Pediatric / Orthodontics",
-  "email": "staff@alisokidsdental.com"
+  "email": "staff@alisokidsdental.com",
+ },
+ {
+  "name": "All Smiles Dentistry",
+  "address": "26700 Towne Centre Dr Ste 160",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 581-1500",
+  "dentist": "Shabnam Nejati",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Alleo Smile Dental",
@@ -158,7 +310,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 350-0507",
   "dentist": "",
   "specialty": "Pediatric",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Allure Dental Specialists",
@@ -169,7 +321,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 581-9797",
   "dentist": "",
   "specialty": "General",
-  "email": "allurefamilydentalgroup@gmail.com"
+  "email": "allurefamilydentalgroup@gmail.com",
  },
  {
   "name": "Alton Implant Center & Dentistry",
@@ -180,7 +332,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 262-0300",
   "dentist": "",
   "specialty": "Implants / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Amir A. Mozafari, DDS",
@@ -191,7 +343,62 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 369-8300",
   "dentist": "Dr. Amir A. Mozafari",
   "specialty": "General",
-  "email": "talegadental@yahoo.com"
+  "email": "talegadental@yahoo.com",
+ },
+ {
+  "name": "Anaheim Hills Dental Group and Orthodontics",
+  "address": "5731 E Santa Ana Canyon Rd Ste A",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 998-2956",
+  "dentist": "",
+  "specialty": "General / Orthodontics",
+  "email": "",
+ },
+ {
+  "name": "Anaheim Hills Family Dental",
+  "address": "438 N Lakeview Ave",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 998-2553",
+  "dentist": "Ryan Hong",
+  "specialty": "General",
+  "email": "anaheimhillsfamilydental@gmail.com",
+ },
+ {
+  "name": "Anaheim Hills Pediatric Dental Practice",
+  "address": "500 S Anaheim Hills Rd Suite 222",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 974-8668",
+  "dentist": "",
+  "specialty": "Pediatric",
+  "email": "",
+ },
+ {
+  "name": "Anaheim Modern Dentistry",
+  "address": "2236 E Lincoln Ave",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92806",
+  "phone": "(714) 461-3966",
+  "dentist": "not found",
+  "specialty": "General / Oral Surgery / Periodontics",
+  "email": "",
+ },
+ {
+  "name": "Anaheim Smile Center",
+  "address": "1721 W Katella Ave # A",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92804",
+  "phone": "(714) 702-1343",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Anderson Family and Cosmetic Dentistry",
@@ -202,7 +409,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 810-2354",
   "dentist": "",
   "specialty": "General / Cosmetic",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Andreea Moisiuc DDS",
+  "address": "17037 Brookhurst St #4",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(714) 962-2300",
+  "dentist": "Dr. Andreea Moisiuc",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Angel Ranch Dental",
+  "address": "4915 Yorba Ranch Rd # C",
+  "city": "Yorba Linda",
+  "state": "CA",
+  "zip": "92887",
+  "phone": "(714) 777-8884",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "ARC Dental Implant Center",
+  "address": "13891 Newport Ave Unit 110",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 790-1664",
+  "dentist": "not found",
+  "specialty": "Implants",
+  "email": "",
  },
  {
   "name": "Aria Dental",
@@ -213,7 +453,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 364-9600",
   "dentist": "",
   "specialty": "Cosmetic / General",
-  "email": "dentist@ariadentalcare.com"
+  "email": "dentist@ariadentalcare.com",
  },
  {
   "name": "Armbruster Stanley DDS",
@@ -224,7 +464,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 673-9460",
   "dentist": "Dr. Armbruster Stanley",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Arthur B. Parkins DDS",
+  "address": "999 N Tustin Ave #223",
+  "city": "North Tustin",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 973-8993",
+  "dentist": "Arthur B. Parkins",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Artistic Dentistry",
@@ -235,7 +486,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 366-1177",
   "dentist": "Dr. Amir Nikraz",
   "specialty": "General / Cosmetic / Implants / Family",
-  "email": "artisticdentistrydds@hotmail.com"
+  "email": "artisticdentistrydds@hotmail.com",
  },
  {
   "name": "Aspire Dental and Implants",
@@ -246,7 +497,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 538-4250",
   "dentist": "",
   "specialty": "General / Implants",
-  "email": "credentialing@smilebrands.com"
+  "email": "credentialing@smilebrands.com",
+ },
+ {
+  "name": "Baher S. Fahmy DDS",
+  "address": "12575 Newport Ave Ste B",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 731-6100",
+  "dentist": "Baher S. Fahmy",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Ballou Dental Arts",
@@ -257,7 +519,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 830-2355",
   "dentist": "Dr. Jason Ballou",
   "specialty": "General / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Barkate Nehi Orthodontics",
@@ -268,7 +530,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 365-0700",
   "dentist": "Dr. Harold E. Barkate; Dr. Hal Barkate",
   "specialty": "Orthodontics / Pediatric",
-  "email": "maggie@barkatenehismiles.com"
+  "email": "maggie@barkatenehismiles.com",
  },
  {
   "name": "Barkate Nehi Orthodontics",
@@ -279,7 +541,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 722-9010",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "maggie@barkatenehismiles.com"
+  "email": "maggie@barkatenehismiles.com",
  },
  {
   "name": "Barnes S Michael DDS",
@@ -290,7 +552,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 644-0091",
   "dentist": "Dr. Barnes S Michael",
   "specialty": "General / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Basti Dental Care",
@@ -301,7 +563,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 347-0780",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Bayside Dental Arts",
@@ -312,7 +574,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 646-5411",
   "dentist": "",
   "specialty": "General",
-  "email": "appts@baysidedentalarts.com"
+  "email": "appts@baysidedentalarts.com",
  },
  {
   "name": "Beach Dentistry",
@@ -323,7 +585,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 681-1200",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Beach Plaza Dental",
+  "address": "2914 Westminster Blvd.",
+  "city": "Seal Beach",
+  "state": "CA",
+  "zip": "90740",
+  "phone": "(562) 598-4477",
+  "dentist": "Dr. Ian Cheng",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Beachside Dental Group",
@@ -334,7 +607,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 842-6151",
   "dentist": "Dr. Singer Lloyd I",
   "specialty": "Implants / Cosmetic / General",
-  "email": "beachsidedental@hotmail.com"
+  "email": "beachsidedental@hotmail.com",
  },
  {
   "name": "Beautiful Smilez Dentistry",
@@ -345,7 +618,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 496-2930",
   "dentist": "Dr. Rezaimiri",
   "specialty": "General / Cosmetic / Implants",
-  "email": "nadidds@aol.com"
+  "email": "nadidds@aol.com",
+ },
+ {
+  "name": "Beverly Dentistry",
+  "address": "5031 La Palma Ave Suite B",
+  "city": "La Palma",
+  "state": "CA",
+  "zip": "90623",
+  "phone": "(562) 865-0999",
+  "dentist": "Beverly Gonzales DDS",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Bill Redmond Orthodontics",
@@ -356,7 +640,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 495-0600",
   "dentist": "Dr. Bill Redmond",
   "specialty": "Orthodontics",
-  "email": "friends@redmondorthodontics.net"
+  "email": "friends@redmondorthodontics.net",
  },
  {
   "name": "Blair G Ota Inc",
@@ -367,7 +651,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 453-9797",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Blair G Ota Inc",
@@ -378,7 +662,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 453-9797",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Blue Brush Dental",
@@ -389,7 +673,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 828-4772",
   "dentist": "",
   "specialty": "General",
-  "email": "info@bluebrushdental.com"
+  "email": "info@bluebrushdental.com",
  },
  {
   "name": "Bon Dental",
@@ -400,7 +684,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 523-2875",
   "dentist": "",
   "specialty": "General",
-  "email": "wellplant2875@gmail.com"
+  "email": "wellplant2875@gmail.com",
  },
  {
   "name": "Brady Nielsen, DDS",
@@ -411,7 +695,51 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 627-0230",
   "dentist": "Dr. Brady Nielsen",
   "specialty": "General (listed among oral-surgery-associated practices)",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Brea Dental Group",
+  "address": "503 E Imperial Hwy",
+  "city": "Brea",
+  "state": "CA",
+  "zip": "92821",
+  "phone": "(714) 672-9000",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Brea Modern Dentistry",
+  "address": "403 W Imperial Hwy Unit 102 Ste E",
+  "city": "Brea",
+  "state": "CA",
+  "zip": "92821",
+  "phone": "(714) 252-6011",
+  "dentist": "not found",
+  "specialty": "General / Oral Surgery / Implants",
+  "email": "",
+ },
+ {
+  "name": "Brea Oral Surgery & Implant Center",
+  "address": "380 W Central Ave Ste 330",
+  "city": "Brea",
+  "state": "CA",
+  "zip": "92821",
+  "phone": "(714) 706-1221",
+  "dentist": "Dr. Laura Pashkowsky",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
+ },
+ {
+  "name": "Brea Ranch Dentistry",
+  "address": "936 E Imperial Hwy",
+  "city": "Brea",
+  "state": "CA",
+  "zip": "92821",
+  "phone": "(714) 990-4911",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Brent O. Nichols",
@@ -422,7 +750,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 960-2600",
   "dentist": "",
   "specialty": "Implants / Periodontics / Cosmetic",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Bright Dental",
+  "address": "1222 E Yorba Linda Blvd",
+  "city": "Placentia",
+  "state": "CA",
+  "zip": "92870",
+  "phone": "(714) 528-9558",
+  "dentist": "not found",
+  "specialty": "Prosthodontics / Implants",
+  "email": "",
  },
  {
   "name": "Bright Now Dental",
@@ -433,7 +772,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 581-0090",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Bright Now! Dental & Orthodontics",
+  "address": "11001 Beach Blvd",
+  "city": "Stanton",
+  "state": "CA",
+  "zip": "90680",
+  "phone": "(714) 891-6623",
+  "dentist": "",
+  "specialty": "General / Orthodontics",
+  "email": "",
+ },
+ {
+  "name": "Bright Smiles Dental Office",
+  "address": "999 N Tustin Ave Suite 205",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 617-2616",
+  "dentist": "Dima Summakia",
+  "specialty": "General / Cosmetic",
+  "email": "",
  },
  {
   "name": "Brighter Image Dental",
@@ -444,7 +805,62 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 361-6900",
   "dentist": "Dr. Robert W. Stalcup",
   "specialty": "Dental clinic",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Brilliant Denture & Implant Studio",
+  "address": "302 E Palm Dr Ste B",
+  "city": "Placentia",
+  "state": "CA",
+  "zip": "92870",
+  "phone": "(714) 203-1023",
+  "dentist": "not found",
+  "specialty": "Prosthodontics / Implants",
+  "email": "",
+ },
+ {
+  "name": "Bristol Dental Group",
+  "address": "1313 W 17th St, Suite B",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92706",
+  "phone": "(714) 568-1600",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Bristol Family Dental Center",
+  "address": "2618 S Bristol St",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92704",
+  "phone": "(714) 540-7101",
+  "dentist": "Ruben Begino",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Bristol Modern Dentistry & Orthodontics",
+  "address": "707 N Bristol St # H",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92703",
+  "phone": "(657) 215-2488",
+  "dentist": "Julian Huynh; Lyndon Tran",
+  "specialty": "General / Orthodontics",
+  "email": "",
+ },
+ {
+  "name": "Bruce M. Glover DDS",
+  "address": "24331 El Toro Rd #340",
+  "city": "Laguna Woods",
+  "state": "CA",
+  "zip": "92637",
+  "phone": "(949) 583-1400",
+  "dentist": "Dr. Bruce Glover",
+  "specialty": "General",
+  "email": "office@brucegloverdds.com",
  },
  {
   "name": "Bruce R. Harkins Dds",
@@ -455,7 +871,95 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 721-4007",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Buena Park Dental Center",
+  "address": "8402 Commonwealth Ave",
+  "city": "Buena Park",
+  "state": "CA",
+  "zip": "90621",
+  "phone": "(714) 739-2051",
+  "dentist": "Mona A. Fahmy DDS",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Buena Park Dental Spa",
+  "address": "8600 Beach Blvd #105",
+  "city": "Buena Park",
+  "state": "CA",
+  "zip": "90620",
+  "phone": "(714) 995-9301",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Buena Park Smile Dental Group",
+  "address": "6131 Orangethorpe Ave #405",
+  "city": "Buena Park",
+  "state": "CA",
+  "zip": "90620",
+  "phone": "(714) 670-7134",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "CAL DENTAL ANAHEIM",
+  "address": "3006 W Lincoln Ave",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92801",
+  "phone": "(714) 828-0508",
+  "dentist": "Dr. Jun Young Yang",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Cal Dental of Buena Park",
+  "address": "7490 Orangethorpe Ave",
+  "city": "Buena Park",
+  "state": "CA",
+  "zip": "90621",
+  "phone": "(714) 670-2221",
+  "dentist": "Sean Sunyoto DDS",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "California Dental Care Ltd",
+  "address": "3246 W Lincoln Ave",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92801",
+  "phone": "(714) 220-0725",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "California Dental Group of Cypress",
+  "address": "11741 Valley View St",
+  "city": "Cypress",
+  "state": "CA",
+  "zip": "90630",
+  "phone": "(714) 826-3000",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "California Dental Group of Orange",
+  "address": "1502 E Collins Ave",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92867",
+  "phone": "(714) 288-8464",
+  "dentist": "Dr. Jason Morgan; Dr. Luis Riberos",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "California Dental Implants Specialists",
@@ -466,7 +970,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 418-4480",
   "dentist": "",
   "specialty": "Implants",
-  "email": "info@699dentalimplants.com"
+  "email": "info@699dentalimplants.com",
  },
  {
   "name": "California Kids Dental and Orthodontics",
@@ -477,7 +981,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 364-0590",
   "dentist": "",
   "specialty": "Orthodontics / Pediatric",
-  "email": ""
+  "email": "",
  },
  {
   "name": "California Oral Surgery & Dental Implant Center",
@@ -488,7 +992,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 897-3543",
   "dentist": "",
   "specialty": "Oral Surgery / Implants",
-  "email": "info@oralsurgerycalifornia.com"
+  "email": "info@oralsurgerycalifornia.com",
+ },
+ {
+  "name": "Canvas Dental Care",
+  "address": "26741 Portola Pkwy Suite 1-D",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 581-4908",
+  "dentist": "Soha Haghani; Hamed Bozorgmanesh",
+  "specialty": "General / Cosmetic",
+  "email": "canvasdentalcare@gmail.com",
  },
  {
   "name": "Capistrano Children's Dentistry",
@@ -499,7 +1014,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 409-6600",
   "dentist": "Dr. Priya Ganju",
   "specialty": "Pediatric",
-  "email": "info@capistranochildrensdentistry.com"
+  "email": "info@capistranochildrensdentistry.com",
  },
  {
   "name": "Capistrano Dentistry",
@@ -510,7 +1025,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-9119",
   "dentist": "Dr. Ghassan Mehtar",
   "specialty": "General / Implants",
-  "email": "mehtardental@gmail.com"
+  "email": "mehtardental@gmail.com",
  },
  {
   "name": "Capistrano Oral Surgery",
@@ -521,7 +1036,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 799-4644",
   "dentist": "",
   "specialty": "Implants / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Caring Family Dentistry Irvine",
@@ -532,7 +1047,84 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 551-2024",
   "dentist": "",
   "specialty": "Implants / Pediatric / Cosmetic",
-  "email": "caringfamilydentistryirvine@gmail.com"
+  "email": "caringfamilydentistryirvine@gmail.com",
+ },
+ {
+  "name": "CDIC Dental",
+  "address": "1858 N Placentia Ave",
+  "city": "Placentia",
+  "state": "CA",
+  "zip": "92870",
+  "phone": "(714) 577-9070",
+  "dentist": "Dr. Trinh Nguyen; Dr. Linh Nguyen",
+  "specialty": "General / Implants / Periodontics",
+  "email": "",
+ },
+ {
+  "name": "Center for Oral Reconstruction and Education",
+  "address": "1110 E Chapman Ave #100",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92866",
+  "phone": "(714) 771-7677",
+  "dentist": "Dr. Bao-Thy N. Grant",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
+ },
+ {
+  "name": "Center Plaza Dentistry",
+  "address": "10688 Los Alamitos Blvd",
+  "city": "Los Alamitos",
+  "state": "CA",
+  "zip": "90720",
+  "phone": "(562) 342-2299",
+  "dentist": "Dr. Jaimeson Hofkes",
+  "specialty": "General / Implants",
+  "email": "centerplazadentistry@gmail.com",
+ },
+ {
+  "name": "Century Grove Dental Care",
+  "address": "13011 Century Blvd",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92843",
+  "phone": "(714) 534-7020",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Chapman Dental",
+  "address": "10092 Chapman Ave",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92840",
+  "phone": "(714) 539-3022",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Chaulinh C. Mai DDS Inc",
+  "address": "15266 Goldenwest St",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 379-3100",
+  "dentist": "Dr. Chaulinh C. Mai",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Chew Chew Dental",
+  "address": "17130 Magnolia St",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(714) 842-5539",
+  "dentist": "not found",
+  "specialty": "Periodontics / General",
+  "email": "",
  },
  {
   "name": "Children's Dental Camp",
@@ -543,7 +1135,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 558-5517",
   "dentist": "Dr. Patricia Tay",
   "specialty": "Pediatric",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Children's Happy Teeth",
+  "address": "132 Yorba Linda Blvd",
+  "city": "Placentia",
+  "state": "CA",
+  "zip": "92870",
+  "phone": "(714) 439-3959",
+  "dentist": "not found",
+  "specialty": "Pediatric",
+  "email": "info.pla@chteeth.com",
  },
  {
   "name": "Choice Dental Care",
@@ -554,7 +1157,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 363-0018",
   "dentist": "Dr. Shahla Nadir",
   "specialty": "General",
-  "email": "choicedentalcare@yahoo.com"
+  "email": "choicedentalcare@yahoo.com",
  },
  {
   "name": "Christensen Sicat Hsu",
@@ -565,7 +1168,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 727-7000",
   "dentist": "Dr. Jason A. Straw",
   "specialty": "Oral Surgery",
-  "email": "info@shomsdds.com"
+  "email": "info@shomsdds.com",
  },
  {
   "name": "Chroma Dentistry",
@@ -576,7 +1179,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 589-3344",
   "dentist": "",
   "specialty": "General",
-  "email": "sylviacarlosdds@gmail.com"
+  "email": "sylviacarlosdds@gmail.com",
+ },
+ {
+  "name": "City Dental - Westminster",
+  "address": "15424 Brookhurst St",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 775-0666",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Claire Cho, DDS",
@@ -587,7 +1201,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 541-2529",
   "dentist": "Dr. Claire Cho",
   "specialty": "General / Implants / Orthodontics",
-  "email": "clairechodds2@gmail.com"
+  "email": "clairechodds2@gmail.com",
  },
  {
   "name": "Clear Dental",
@@ -598,7 +1212,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 825-5354",
   "dentist": "",
   "specialty": "General / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Coast Micro",
@@ -609,7 +1223,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 443-9533",
   "dentist": "Dr. Anita Tomkoria",
   "specialty": "Endodontics",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Coastal Dental",
+  "address": "26893 Calle Hermosa",
+  "city": "Capistrano Beach",
+  "state": "CA",
+  "zip": "92624",
+  "phone": "(949) 503-3430",
+  "dentist": "Dr. Oksana Bublik",
+  "specialty": "General / Cosmetic",
+  "email": "",
  },
  {
   "name": "Coastline Dental",
@@ -620,7 +1245,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-2290",
   "dentist": "Dr. Randal Leoni",
   "specialty": "General / Implants / Cosmetic",
-  "email": "info@coastlinedentalgroup.com"
+  "email": "info@coastlinedentalgroup.com",
+ },
+ {
+  "name": "Coastline Dental Care",
+  "address": "16033 Bolsa Chica St Ste 110",
+  "city": "Huntington Beach",
+  "state": "CA",
+  "zip": "92649",
+  "phone": "(714) 846-7700",
+  "dentist": "Dr. Michael Dong",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Contemporary Dentistry in Anaheim Hills",
+  "address": "6505 Serrano Ave # C",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 283-1884",
+  "dentist": "not found",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
+ },
+ {
+  "name": "Corona Del Mar Dental",
+  "address": "2345 East Coast Hwy Ste C",
+  "city": "Corona Del Mar",
+  "state": "CA",
+  "zip": "92625",
+  "phone": "(949) 675-3131",
+  "dentist": "Dr. Zak Polonus",
+  "specialty": "General / Cosmetic",
+  "email": "",
  },
  {
   "name": "Correct Choice Dental Group",
@@ -631,7 +1289,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(760) 203-6525",
   "dentist": "Dr. James LaJevic, DMD",
   "specialty": "General / Implants / Full-mouth rehabilitation",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Costa Mesa Oral Surgery",
@@ -642,7 +1300,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 688-1991",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": "office@costamesaoralsurgery.com"
+  "email": "office@costamesaoralsurgery.com",
+ },
+ {
+  "name": "Cow Camp Pediatric Dentistry",
+  "address": "28242 Airoso St",
+  "city": "Rancho Mission Viejo",
+  "state": "CA",
+  "zip": "92694",
+  "phone": "(949) 242-0070",
+  "dentist": "Dr. Jacob Lee; Dr. Aaron Lee",
+  "specialty": "Pediatric",
+  "email": "",
  },
  {
   "name": "Cox William J DDS",
@@ -653,7 +1322,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 551-4242",
   "dentist": "Dr. Cox William J",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Crafted Orthodontics",
@@ -664,7 +1333,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 539-8210",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "hello@craftedortho.com"
+  "email": "hello@craftedortho.com",
  },
  {
   "name": "Crandall Amara DDS",
@@ -675,7 +1344,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 733-3339",
   "dentist": "Dr. Crandall Amara",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Creative Smiles",
+  "address": "137 W Chapman Ave # A",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92832",
+  "phone": "(714) 257-5488",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "contact@mycreativesmiles.com",
  },
  {
   "name": "Creative Smiles",
@@ -686,7 +1366,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 667-6235",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Crown Valley Dental",
@@ -697,29 +1377,51 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 249-2995",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
-  "name": "DDUSA",
-  "address": "555 Corporate Dr Suite 160",
-  "city": "Ladera Ranch",
+  "name": "Cypress Dentist Office",
+  "address": "6832 Katella Ave",
+  "city": "Cypress",
   "state": "CA",
-  "zip": "92694",
-  "phone": "(844) 983-3872",
-  "dentist": "",
-  "specialty": "General",
-  "email": "info@ddusaimplants.com"
+  "zip": "90630",
+  "phone": "(657) 279-8163",
+  "dentist": "not found",
+  "specialty": "General / Oral Surgery / Periodontics",
+  "email": "",
  },
  {
-  "name": "DaVinci Dental",
-  "address": "180 Newport Center Dr Ste 140",
-  "city": "Newport Beach",
+  "name": "Cypress Modern Smiles",
+  "address": "6897 Katella Ave",
+  "city": "Cypress",
   "state": "CA",
-  "zip": "92660",
-  "phone": "(425) 880-0000",
-  "dentist": "",
-  "specialty": "General / Cosmetic",
-  "email": ""
+  "zip": "90630",
+  "phone": "(714) 952-3044",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Cypress Plaza Dental Group",
+  "address": "5460 Orange Ave",
+  "city": "Cypress",
+  "state": "CA",
+  "zip": "90630",
+  "phone": "(714) 226-9630",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Cypress Smiles Dentistry",
+  "address": "10017 Valley View St",
+  "city": "Cypress",
+  "state": "CA",
+  "zip": "90630",
+  "phone": "(714) 761-2211",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Dale Hoeffel Dentistry",
@@ -730,7 +1432,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 494-3538",
   "dentist": "",
   "specialty": "General",
-  "email": "admin@drdaledentistry.com"
+  "email": "admin@drdaledentistry.com",
+ },
+ {
+  "name": "Dana Carabulea DDS",
+  "address": "10721 Equestrian Dr",
+  "city": "North Tustin",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 943-8357",
+  "dentist": "Dana Carabulea",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Dana Niguel Dental",
@@ -741,7 +1454,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 493-7004",
   "dentist": "Dr. John Rezaei, DMD (prosthodontist); Dr. Godino",
   "specialty": "Cosmetic / Prosthodontics / General",
-  "email": "info@dananigueldental.com"
+  "email": "info@dananigueldental.com",
  },
  {
   "name": "Dana Point Dental (Cifarelli & Larijani Esthetic Dentistry)",
@@ -752,7 +1465,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-5664",
   "dentist": "Dr. Lilian Cifarelli, Dr. Amir Larijani",
   "specialty": "General / Cosmetic / Esthetic",
-  "email": "welcome@danapointdental.com"
+  "email": "welcome@danapointdental.com",
  },
  {
   "name": "Dana Point Dentistry (Meachum Dental)",
@@ -763,7 +1476,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-2158",
   "dentist": "not found",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Dana Point Dentistry (Meachum Dental)",
@@ -774,7 +1487,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-2158",
   "dentist": "Dr. Christina M. Nguyen",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Dana Point Smiles",
@@ -785,7 +1498,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 757-7659",
   "dentist": "not found",
   "specialty": "General / Cosmetic / Orthodontics",
-  "email": "info@danapointsmiles.com"
+  "email": "info@danapointsmiles.com",
  },
  {
   "name": "Daniel John Boehne, DDS",
@@ -796,7 +1509,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 441-5965",
   "dentist": "Dr. Daniel John Boehne",
   "specialty": "General",
-  "email": "info@danapointendo.com"
+  "email": "info@danapointendo.com",
  },
  {
   "name": "Daniel No, DDS",
@@ -807,7 +1520,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 592-7800",
   "dentist": "Dr. Daniel No",
   "specialty": "General",
-  "email": "harbormoderndentistry@gmail.com"
+  "email": "harbormoderndentistry@gmail.com",
  },
  {
   "name": "Dapper Dentistry",
@@ -818,7 +1531,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 492-1984",
   "dentist": "Dr. William R. Dapper, DDS (Diplomate, American Board of Oral Implantology)",
   "specialty": "Cosmetic / Implants / Osseous regeneration",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Darren Chu DDS",
+  "address": "6200 E Canyon Rim Road Suite 210E",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 637-8003",
+  "dentist": "Darren Chu",
+  "specialty": "General / Restorative",
+  "email": "",
  },
  {
   "name": "Davia Michael DDS",
@@ -829,7 +1553,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 434-1055",
   "dentist": "Dr. Davia Michael",
   "specialty": "General / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "David Brandon, DDS",
@@ -840,7 +1564,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 496-7365",
   "dentist": "Dr. David Brandon",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "DaVinci Dental",
+  "address": "180 Newport Center Dr Ste 140",
+  "city": "Newport Beach",
+  "state": "CA",
+  "zip": "92660",
+  "phone": "(425) 880-0000",
+  "dentist": "",
+  "specialty": "General / Cosmetic",
+  "email": "",
  },
  {
   "name": "Daydream Dental",
@@ -851,7 +1586,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 248-2525",
   "dentist": "not found",
   "specialty": "General",
-  "email": "hello@daydreamdental.com"
+  "email": "hello@daydreamdental.com",
+ },
+ {
+  "name": "DDUSA",
+  "address": "555 Corporate Dr Suite 160",
+  "city": "Ladera Ranch",
+  "state": "CA",
+  "zip": "92694",
+  "phone": "(844) 983-3872",
+  "dentist": "",
+  "specialty": "General",
+  "email": "info@ddusaimplants.com",
  },
  {
   "name": "Del Lago Dental",
@@ -862,7 +1608,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 589-8352",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Dental 2000",
@@ -873,7 +1619,51 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 495-2866",
   "dentist": "Dr. Nimesh Patel",
   "specialty": "General",
-  "email": "dental2000lag@gmail.com"
+  "email": "dental2000lag@gmail.com",
+ },
+ {
+  "name": "Dental Artistry",
+  "address": "145 S. Chaparral Ct., Suite 201",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92808",
+  "phone": "(714) 998-1646",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Dental Express Anaheim",
+  "address": "1256 S Magnolia Ave",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92804",
+  "phone": "(714) 821-0973",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Dental Implant and Laser Surgical Specialists",
+  "address": "2010 E 1st St Ste 230",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 599-8520",
+  "dentist": "Ramyar Elyassian",
+  "specialty": "Periodontics / Implants",
+  "email": "",
+ },
+ {
+  "name": "Dental Implants GPS",
+  "address": "3053 Edinger Ave",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 842-2521",
+  "dentist": "not found",
+  "specialty": "Implants / Oral Surgery",
+  "email": "",
  },
  {
   "name": "Dental Wellness of Lake Forest",
@@ -884,7 +1674,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 444-5833",
   "dentist": "",
   "specialty": "Prosthodontics / Cosmetic",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Dental Wellness of Los Alamitos",
+  "address": "3532 Howard Ave Ste 102",
+  "city": "Los Alamitos",
+  "state": "CA",
+  "zip": "90720",
+  "phone": "(562) 431-1349",
+  "dentist": "Dr. Chris Gipe; Dr. Ramsey Zein",
+  "specialty": "General / Cosmetic",
+  "email": "",
+ },
+ {
+  "name": "Dentique Dental Studio",
+  "address": "16960 Bastanchury Road, Suite B",
+  "city": "Yorba Linda",
+  "state": "CA",
+  "zip": "92886",
+  "phone": "(714) 986-1699",
+  "dentist": "Dr. Cheryl Kim",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Dentist Of Orange County",
@@ -895,7 +1707,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 646-0818",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Dentistry 4 Kids",
@@ -906,7 +1718,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 210-9995",
   "dentist": "",
   "specialty": "Pediatric",
-  "email": "missionviejo@dentistry4kids.com"
+  "email": "missionviejo@dentistry4kids.com",
+ },
+ {
+  "name": "Dentists of Anaheim Hills",
+  "address": "8162 E Santa Ana Canyon Rd Suite 104",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92808",
+  "phone": "(714) 202-0765",
+  "dentist": "Laura Bodnar",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Dentists of Buena Park",
+  "address": "7540 Orangethorpe Ave Ste A-1",
+  "city": "Buena Park",
+  "state": "CA",
+  "zip": "90621",
+  "phone": "(714) 576-2540",
+  "dentist": "Swati Shetty DDS; Armen Pezeshkian DDS",
+  "specialty": "General / Oral Surgery / Periodontics",
+  "email": "",
  },
  {
   "name": "Dentists of Irvine Dental Group",
@@ -917,7 +1751,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 236-6527",
   "dentist": "",
   "specialty": "Oral Surgery / Periodontics",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Designed Smiles",
+  "address": "1770 E Lambert Rd # 110",
+  "city": "Brea",
+  "state": "CA",
+  "zip": "92821",
+  "phone": "(714) 529-0100",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Designer Smiles Dental and Implant Center",
+  "address": "1520 E Lincoln Ave",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92805",
+  "phone": "(714) 772-2114",
+  "dentist": "not found",
+  "specialty": "Implants",
+  "email": "",
  },
  {
   "name": "DiGiovanni Orthodontics",
@@ -928,7 +1784,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 494-8555",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "info@braceyourself.org"
+  "email": "info@braceyourself.org",
+ },
+ {
+  "name": "DJ Dental Group",
+  "address": "4887 La Palma Ave",
+  "city": "La Palma",
+  "state": "CA",
+  "zip": "90623",
+  "phone": "(562) 402-4555",
+  "dentist": "Dong Kim DDS; Joowon Kim DDS",
+  "specialty": "General",
+  "email": "djdentalgroup@gmail.com",
+ },
+ {
+  "name": "Dole Dentistry",
+  "address": "22236 LA Palma Ave",
+  "city": "Yorba Linda",
+  "state": "CA",
+  "zip": "92887",
+  "phone": "(714) 694-1184",
+  "dentist": "Dr. Paul Hoang Dole",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Dominic Soller, DDS",
@@ -939,7 +1817,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 951-7800",
   "dentist": "Dr. Dominic Soller",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Dr Chris Smiles Dental Care",
+  "address": "18120 Brookhurst St #13",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(714) 962-1300",
+  "dentist": "Dr. Chris T. Nguyen",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Dr Debora M Bitton DDS",
@@ -950,7 +1839,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 380-7788",
   "dentist": "Dr. Dr Debora M Bitton",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Dr. Alan Shaw",
@@ -961,7 +1850,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 841-4954",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Dr. Alex A. Pezeshkian, DMD",
+  "address": "6101 Ball Rd #310",
+  "city": "Cypress",
+  "state": "CA",
+  "zip": "90630",
+  "phone": "(714) 220-9486",
+  "dentist": "Dr. Alex A. Pezeshkian",
+  "specialty": "Periodontics / Implants",
+  "email": "",
+ },
+ {
+  "name": "Dr. Arash Aftabi",
+  "address": "13001 Seal Beach Blvd Ste 310",
+  "city": "Seal Beach",
+  "state": "CA",
+  "zip": "90740",
+  "phone": "(562) 431-4200",
+  "dentist": "Dr. Arash Aftabi",
+  "specialty": "Periodontics / Implants",
+  "email": "",
+ },
+ {
+  "name": "Dr. Brendalyn O. Chua Ching, DMD",
+  "address": "805 W Imperial Hwy",
+  "city": "Brea",
+  "state": "CA",
+  "zip": "92821",
+  "phone": "(714) 255-0168",
+  "dentist": "Dr. Brendalyn O. Chua Ching",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Dr. Cindy H. Nguyen-Tran, DDS",
@@ -972,7 +1894,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 848-1411",
   "dentist": "Dr. Cindy H. Nguyen-Tran",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Dr. Darryl C. Chong DDS",
+  "address": "13861 Beach Blvd",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 897-4471",
+  "dentist": "Dr. Darryl C. Chong",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Dr. David F. Tipton, DDS",
@@ -983,7 +1916,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 374-8800",
   "dentist": "Dr. David F. Tipton",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Dr. Eric Johnson (Dental Cosmetics)",
@@ -994,7 +1927,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 205-1139",
   "dentist": "Dr. Eric Johnson",
   "specialty": "General / Cosmetic",
-  "email": "smile@drericjohnson.com"
+  "email": "smile@drericjohnson.com",
+ },
+ {
+  "name": "Dr. Jacob Linh D. Huynh",
+  "address": "7901 Westminster Blvd.",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 869-8146",
+  "dentist": "Dr. Jacob Linh D. Huynh",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Dr. Jeffrey Caputo",
@@ -1005,7 +1949,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-0166",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": "SCoffice@oralsurgeryteam.com"
+  "email": "SCoffice@oralsurgeryteam.com",
+ },
+ {
+  "name": "Dr. Jeng DDS",
+  "address": "744 W La Habra Blvd",
+  "city": "La Habra",
+  "state": "CA",
+  "zip": "90631",
+  "phone": "(562) 691-0738",
+  "dentist": "Chester Jeng DDS",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Dr. John Nguyen DDS",
@@ -1016,7 +1971,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 545-9990",
   "dentist": "Dr. John Nguyen",
   "specialty": "General",
-  "email": "smile@coastalfamilydental.com"
+  "email": "smile@coastalfamilydental.com",
  },
  {
   "name": "Dr. Josephine R. Sinajon",
@@ -1027,7 +1982,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 549-1044",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Dr. Katayoun Massoudi",
@@ -1038,7 +1993,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 888-0086",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Dr. Keith W. Cowhey, DDS",
+  "address": "400 5th St",
+  "city": "Seal Beach",
+  "state": "CA",
+  "zip": "90740",
+  "phone": "(562) 431-2929",
+  "dentist": "Dr. Keith W. Cowhey",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Dr. Kimberly Ward",
@@ -1049,7 +2015,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 495-6677",
   "dentist": "Dr. Kimberly Ward",
   "specialty": "General",
-  "email": "kimberlyward.dds.inc@gmail.com"
+  "email": "kimberlyward.dds.inc@gmail.com",
+ },
+ {
+  "name": "Dr. Luong Nguyen",
+  "address": "8884 Warner Ave",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(714) 962-2788",
+  "dentist": "Dr. Luong Nguyen",
+  "specialty": "Oral Surgery",
+  "email": "",
  },
  {
   "name": "Dr. Mark Brisley DDS",
@@ -1060,7 +2037,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 497-2342",
   "dentist": "Dr. Mark Brisley",
   "specialty": "General / Cosmetic",
-  "email": "info@lagunadds.com"
+  "email": "info@lagunadds.com",
  },
  {
   "name": "Dr. Mark Sayed",
@@ -1071,7 +2048,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 493-3993",
   "dentist": "Dr. Mark Sayed",
   "specialty": "Orthodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Dr. Matthew C. Tsai - General And Implant Dentistry",
@@ -1082,7 +2059,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 552-8547",
   "dentist": "",
   "specialty": "Implants",
-  "email": "irvinedentist5528547@gmail.com"
+  "email": "irvinedentist5528547@gmail.com",
  },
  {
   "name": "Dr. Nadia Hassan",
@@ -1093,7 +2070,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 363-2540",
   "dentist": "Dr. Nadia Hassan; Dr. Trent Westernoff; Dr. Angela Hsiao; Dr. Otis Chong",
   "specialty": "Oral Surgery / Endodontics",
-  "email": "info@scdentalspecialties.com"
+  "email": "info@scdentalspecialties.com",
+ },
+ {
+  "name": "Dr. Nandini R. Murthy, DDS",
+  "address": "607 E Chapman Ave",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92831",
+  "phone": "(714) 774-2638",
+  "dentist": "Dr. Nandini R. Murthy",
+  "specialty": "Periodontics",
+  "email": "",
  },
  {
   "name": "Dr. Noleen Nguyen",
@@ -1104,7 +2092,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 375-0044",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Dr. Noori DDS",
+  "address": "16141 Bolsa Chica St Suite A",
+  "city": "Huntington Beach",
+  "state": "CA",
+  "zip": "92649",
+  "phone": "(714) 798-9300",
+  "dentist": "Dr. Amir Noori-Esfandiari",
+  "specialty": "Oral Surgery / Implants",
+  "email": "info@smilehb.com",
  },
  {
   "name": "Dr. Omid Niavarani",
@@ -1115,7 +2114,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 847-6044",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Dr. Ryan Kriwanek",
@@ -1126,7 +2125,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 727-4631",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": "info@newportoralsurgery.com"
+  "email": "info@newportoralsurgery.com",
+ },
+ {
+  "name": "Dr. Sandy Ku Periodontics & Implant Surgery",
+  "address": "17300 Yorba Linda Blvd Ste H",
+  "city": "Yorba Linda",
+  "state": "CA",
+  "zip": "92886",
+  "phone": "(657) 567-6819",
+  "dentist": "Dr. Sandy Ku",
+  "specialty": "Periodontics / Implants",
+  "email": "",
  },
  {
   "name": "Dr. Schahrokh Fatehi",
@@ -1137,7 +2147,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 472-3737",
   "dentist": "Dr. Schahrokh Fatehi",
   "specialty": "Oral Surgery",
-  "email": "frontoffice@fatehioralsurgery.com"
+  "email": "frontoffice@fatehioralsurgery.com",
+ },
+ {
+  "name": "Dr. Tan D. Bui DDS",
+  "address": "9118 Edinger Ave",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(714) 375-9551",
+  "dentist": "Dr. Tan D. Bui",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Dr. Thuan Nguyen",
+  "address": "12372 Garden Grove Blvd Ste A",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92843",
+  "phone": "(714) 352-4114",
+  "dentist": "Dr. Thuan Nguyen",
+  "specialty": "Oral Surgery",
+  "email": "",
  },
  {
   "name": "Dr. Vivian Jui",
@@ -1148,7 +2180,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 727-4633",
   "dentist": "",
   "specialty": "Oral Surgery / Implants",
-  "email": "info@newportoralsurgery.com"
+  "email": "info@newportoralsurgery.com",
  },
  {
   "name": "Dr. Wright",
@@ -1159,7 +2191,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 963-0727",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Dr.'s Oaxaca, Ong, Jensen and Maeda",
+  "address": "805 Central Avenue",
+  "city": "Seal Beach",
+  "state": "CA",
+  "zip": "90740",
+  "phone": "(562) 596-1621",
+  "dentist": "Dr. Oaxaca; Dr. Ong; Dr. Jensen; Dr. Maeda",
+  "specialty": "General / Implants / Oral Surgery",
+  "email": "",
+ },
+ {
+  "name": "Drs Brazeal Family and Cosmetic Dentistry",
+  "address": "2345 E Coast Hwy Suite B",
+  "city": "Corona Del Mar",
+  "state": "CA",
+  "zip": "92625",
+  "phone": "(949) 673-6443",
+  "dentist": "Dr. George Brazeal",
+  "specialty": "General / Cosmetic",
+  "email": "",
+ },
+ {
+  "name": "Duc Do DDS",
+  "address": "10512 Bolsa Ave",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 265-1833",
+  "dentist": "Dr. Duc Do",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "E-Orthodontics",
@@ -1170,7 +2235,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 470-9676",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "info@drebraces.com"
+  "email": "info@drebraces.com",
  },
  {
   "name": "Eastbluff Dental Care",
@@ -1181,7 +2246,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 640-7922",
   "dentist": "",
   "specialty": "Oral Surgery / Implants / Periodontics / Orthodontics / Endodontics / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Eckl Family Dentistry",
@@ -1192,7 +2257,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 498-9088",
   "dentist": "Dr. Lawrence \"Lee\" Eckl II",
   "specialty": "General / Family",
-  "email": "info@eckldentistry.com"
+  "email": "info@eckldentistry.com",
  },
  {
   "name": "Edward Balasanian",
@@ -1203,7 +2268,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 859-3822",
   "dentist": "",
   "specialty": "Oral Surgery / Implants",
-  "email": "LFoffice@oralsurgeryteam.com"
+  "email": "LFoffice@oralsurgeryteam.com",
+ },
+ {
+  "name": "Elan Dentistry",
+  "address": "1030 W Imperial Hwy",
+  "city": "La Habra",
+  "state": "CA",
+  "zip": "90631",
+  "phone": "(714) 364-8181",
+  "dentist": "Ekta Amin DMD",
+  "specialty": "Implants",
+  "email": "",
  },
  {
   "name": "Eli Orthodontics",
@@ -1214,7 +2290,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 855-8480",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Elite Dentistry",
@@ -1225,7 +2301,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 888-8989",
   "dentist": "",
   "specialty": "General",
-  "email": "info@TheEliteDentistry.com"
+  "email": "info@TheEliteDentistry.com",
  },
  {
   "name": "Elizabeth G. McNabs, DDS",
@@ -1236,7 +2312,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 855-1115",
   "dentist": "Dr. Elizabeth G. McNabs",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Enhance Oral Surgery",
@@ -1247,7 +2323,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 304-6790",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Eric Swainston",
@@ -1258,7 +2334,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 556-5636",
   "dentist": "",
   "specialty": "General",
-  "email": "totalsmile@drswainston.com"
+  "email": "totalsmile@drswainston.com",
  },
  {
   "name": "Excel Dental, Orthodontics & Implant Center",
@@ -1269,7 +2345,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 282-2210",
   "dentist": "",
   "specialty": "General / Orthodontics / Implants",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Experience Dental Implants of Orange County",
+  "address": "1442 Irvine Blvd Unit 105",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 500-7194",
+  "dentist": "not found",
+  "specialty": "Implants",
+  "email": "",
  },
  {
   "name": "Facer Hales Parker Dentistry",
@@ -1280,7 +2367,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 429-0049",
   "dentist": "",
   "specialty": "General",
-  "email": "tyler@halesparker.com"
+  "email": "tyler@halesparker.com",
+ },
+ {
+  "name": "Fairview Dental",
+  "address": "2800 W Warner Ave, Suite B",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92704",
+  "phone": "(714) 549-2135",
+  "dentist": "William Hwang",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Family Dental Group",
@@ -1291,7 +2389,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 539-6200",
   "dentist": "Dr. Rahim Tofigh",
   "specialty": "General / Orthodontics",
-  "email": "selectdentist@gmail.com"
+  "email": "selectdentist@gmail.com",
+ },
+ {
+  "name": "Family Orthodontics & Oral Surgery",
+  "address": "535 E. Main Street, Suite A",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 544-0200",
+  "dentist": "not found",
+  "specialty": "General / Oral Surgery / Implants",
+  "email": "",
  },
  {
   "name": "Farschid Fatehi",
@@ -1302,7 +2411,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 347-1166",
   "dentist": "",
   "specialty": "General",
-  "email": "billing@drfatehi.com"
+  "email": "billing@drfatehi.com",
  },
  {
   "name": "Farshin Farokhian",
@@ -1313,7 +2422,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 205-7513",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Farsio Dental Specialty Group Laguna Beach",
@@ -1324,7 +2433,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 776-4622",
   "dentist": "",
   "specialty": "Endodontics",
-  "email": "ffarsioendo2@yahoo.com"
+  "email": "ffarsioendo2@yahoo.com",
  },
  {
   "name": "Fashion Island Oral Surgery And Implants",
@@ -1335,7 +2444,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 760-1601",
   "dentist": "",
   "specialty": "Oral Surgery / Implants",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Fife Endodontics",
@@ -1346,7 +2455,73 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 273-5505",
   "dentist": "Dr. Daniel S. Fife",
   "specialty": "Endodontics",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Five Star Smile",
+  "address": "12581 Newport Ave",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 832-1125",
+  "dentist": "Signe Belden",
+  "specialty": "General / Orthodontics",
+  "email": "",
+ },
+ {
+  "name": "Foothill Family Dental",
+  "address": "26700 Towne Centre Dr Ste 230",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 273-8600",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Foothill Family Dentistry",
+  "address": "26676 Portola Pkwy Ste C",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 830-8888",
+  "dentist": "Huy Dang",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Foothill Ranch Dentistry",
+  "address": "26700 Towne Centre Dr Ste 210",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 458-5858",
+  "dentist": "Aria Irvani",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Foothill Smiles",
+  "address": "26730 Towne Centre Dr #205",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 587-2800",
+  "dentist": "",
+  "specialty": "General / Cosmetic",
+  "email": "",
+ },
+ {
+  "name": "Ford Dental Group",
+  "address": "5355 Warner Ave Suite 101",
+  "city": "Huntington Beach",
+  "state": "CA",
+  "zip": "92649",
+  "phone": "(714) 409-6161",
+  "dentist": "Dr. Jonathan Ford; Dr. David Kao; Dr. Soraya Safi",
+  "specialty": "General",
+  "email": "info@forddentalgroup.com",
  },
  {
   "name": "Frank J. Mogavero, DDS, MS (Sync Your Smile)",
@@ -1357,7 +2532,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 373-3737",
   "dentist": "Dr. Frank J. Mogavero",
   "specialty": "Orthodontics",
-  "email": "drm@syncyoursmile.com"
+  "email": "drm@syncyoursmile.com",
+ },
+ {
+  "name": "Fresh Dental",
+  "address": "1971 E 17th St Suite A",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 486-1275",
+  "dentist": "",
+  "specialty": "General / Cosmetic / Implants",
+  "email": "info@ocfreshdental.com",
+ },
+ {
+  "name": "Fullerton Family Dental",
+  "address": "906 W. Orangethorpe Ave.",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92832",
+  "phone": "(714) 871-3900",
+  "dentist": "Dr. Shirley T. Lee",
+  "specialty": "General / Implants",
+  "email": "info@fullertonfamilydental.com",
+ },
+ {
+  "name": "Fullerton Oral Surgery",
+  "address": "113 W. Amerige Ave.",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92832",
+  "phone": "(714) 525-1178",
+  "dentist": "Dr. Steven Miyamoto",
+  "specialty": "Oral Surgery / Implants",
+  "email": "office@fullertonoralsurgery.com",
  },
  {
   "name": "Gabriella TN Pham, DDS",
@@ -1368,7 +2576,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 850-9999",
   "dentist": "Dr. Gabriella TN Pham",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Garden Family Dental",
+  "address": "9800 Garden Grove Blvd",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92844",
+  "phone": "(714) 638-9370",
+  "dentist": "Dr. Yvette Hong",
+  "specialty": "General / Implants",
+  "email": "gardenfamilydental@gmail.com",
+ },
+ {
+  "name": "Garden Grove Dental & Orthodontics",
+  "address": "12630 Brookhurst St Ste B",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92840",
+  "phone": "(714) 530-4920",
+  "dentist": "Dr. Hasti Horri",
+  "specialty": "Periodontics / Oral Surgery / Implants",
+  "email": "smiles@dentistingardengrove.com",
  },
  {
   "name": "Garrett King",
@@ -1379,7 +2609,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 459-0399",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Garrett Rubio, DDS",
@@ -1390,7 +2620,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-6255",
   "dentist": "Dr. Garrett Rubio",
   "specialty": "General / Cosmetic / Implants",
-  "email": "info@garrettrubiodds.com"
+  "email": "info@garrettrubiodds.com",
  },
  {
   "name": "Gendreau Philippe M DDS",
@@ -1401,7 +2631,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 495-4245",
   "dentist": "Dr. Gendreau Philippe M",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Gentle Care Dental Center",
+  "address": "13001 Seal Beach Blvd #310",
+  "city": "Seal Beach",
+  "state": "CA",
+  "zip": "90740",
+  "phone": "(562) 553-8232",
+  "dentist": "Dr. Arash Aftabi",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Gentle Dental Irvine",
@@ -1412,7 +2653,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 359-4380",
   "dentist": "",
   "specialty": "Oral Surgery / Implants",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Gentle Dental Laguna Woods",
+  "address": "24102 El Toro Rd Ste A",
+  "city": "Laguna Woods",
+  "state": "CA",
+  "zip": "92637",
+  "phone": "(949) 830-6510",
+  "dentist": "Dr. Vidhya Senthilathiban; Dr. Ramin Sadighi",
+  "specialty": "General",
+  "email": "lagunawoods@gentle1.com",
+ },
+ {
+  "name": "Gentle Dental Placentia",
+  "address": "620 N Rose Dr Ste B",
+  "city": "Placentia",
+  "state": "CA",
+  "zip": "92870",
+  "phone": "(714) 905-5839",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Genuine Dental & Implants",
@@ -1423,7 +2686,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 629-4868",
   "dentist": "",
   "specialty": "Implants",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Gerald Franke, DDS",
@@ -1434,7 +2697,62 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-6255",
   "dentist": "Dr. Gerald L. Franke",
   "specialty": "General",
-  "email": "info@garrettrubiodds.com"
+  "email": "info@garrettrubiodds.com",
+ },
+ {
+  "name": "Glo Dental Studio",
+  "address": "2901 E Katella Ave Ste B",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92867",
+  "phone": "(714) 602-5557",
+  "dentist": "Dr. Nam Bui",
+  "specialty": "General / Implants",
+  "email": "info@glodentalstudio.com",
+ },
+ {
+  "name": "Gold Coast Dental - Brea",
+  "address": "330 N Brea Blvd Suite B",
+  "city": "Brea",
+  "state": "CA",
+  "zip": "92821",
+  "phone": "(714) 924-3664",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "info@goldcoastdental.com",
+ },
+ {
+  "name": "Gold Coast Dental - Fullerton",
+  "address": "1961 W Malvern Ave Ste G",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92833",
+  "phone": "(714) 970-4347",
+  "dentist": "not found",
+  "specialty": "General / Oral Surgery / Periodontics",
+  "email": "",
+ },
+ {
+  "name": "Gold Coast Dental Buena Park",
+  "address": "4600 Beach Blvd Ste A",
+  "city": "Buena Park",
+  "state": "CA",
+  "zip": "90621",
+  "phone": "(714) 278-3759",
+  "dentist": "",
+  "specialty": "General",
+  "email": "info@goldcoastdental.com",
+ },
+ {
+  "name": "Gold Coast Dental La Habra",
+  "address": "951 W Whittier Blvd",
+  "city": "La Habra",
+  "state": "CA",
+  "zip": "90631",
+  "phone": "(562) 242-7561",
+  "dentist": "",
+  "specialty": "General",
+  "email": "info@goldcoastdental.com",
  },
  {
   "name": "Greg J. Herd",
@@ -1445,7 +2763,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 858-5147",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Greg Vigoren, DDS",
@@ -1456,7 +2774,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 760-1152",
   "dentist": "Dr. Greg Vigoren",
   "specialty": "Oral Surgery / Periodontics / Endodontics / Cosmetic",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Gregory N. Guichet, DDS",
+  "address": "1310 W Stewart Dr Ste 202",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92868",
+  "phone": "(714) 771-7555",
+  "dentist": "Dr. Gregory N. Guichet",
+  "specialty": "Prosthodontics",
+  "email": "",
+ },
+ {
+  "name": "H Duong DDS Inc",
+  "address": "7911 Westminster Blvd.",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 373-8032",
+  "dentist": "not found",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Hales Parker Dentistry",
@@ -1467,7 +2807,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 401-6051",
   "dentist": "",
   "specialty": "General",
-  "email": "tyler@halesparker.com"
+  "email": "tyler@halesparker.com",
  },
  {
   "name": "Haley Parker J DDS",
@@ -1478,7 +2818,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 610-0146",
   "dentist": "Dr. Haley Parker J",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Half Moon Orthodontics",
+  "address": "29100 Portola Pkwy Suite A",
+  "city": "Lake Forest",
+  "state": "CA",
+  "zip": "92630",
+  "phone": "(949) 620-1122",
+  "dentist": "Ronak Mody",
+  "specialty": "Orthodontics",
+  "email": "hello@halfmoonortho.com",
  },
  {
   "name": "Harbor Dental Group: Barone Richard Phi DDS",
@@ -1489,7 +2840,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 662-4424",
   "dentist": "Dr. Harbor Dental Group: Barone Richard Phi",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Harbor Mesa Dental Care",
@@ -1500,7 +2851,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 825-0025",
   "dentist": "",
   "specialty": "Implants",
-  "email": "harbormesadental@hotmail.com"
+  "email": "harbormesadental@hotmail.com",
+ },
+ {
+  "name": "Harbor Smiles Dental Studio",
+  "address": "4911 Warner Ave #202",
+  "city": "Huntington Beach",
+  "state": "CA",
+  "zip": "92649",
+  "phone": "(714) 844-5240",
+  "dentist": "Dr. Manali Shah; Dr. Eric Cho",
+  "specialty": "General / Cosmetic",
+  "email": "contact@myharborsmiles.com",
+ },
+ {
+  "name": "Harbour Dental",
+  "address": "5219 Warner Ave",
+  "city": "Huntington Beach",
+  "state": "CA",
+  "zip": "92649",
+  "phone": "(714) 846-0000",
+  "dentist": "Dr. Anthony Ngo; Dr. Kelly Jin",
+  "specialty": "General / Cosmetic",
+  "email": "",
  },
  {
   "name": "Harner Orthodontics",
@@ -1511,7 +2884,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 842-9933",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "info@harnerorthodontics.com"
+  "email": "info@harnerorthodontics.com",
  },
  {
   "name": "Harry Ringer DDS",
@@ -1522,7 +2895,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 545-4958",
   "dentist": "Dr. Harry Ringer",
   "specialty": "General / Cosmetic",
-  "email": "info@drringer.com"
+  "email": "info@drringer.com",
+ },
+ {
+  "name": "Healthy Living Dentistry",
+  "address": "26720 Towne Centre Dr Suite B",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 830-2003",
+  "dentist": "Roy Kim",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Hee Yon Koh, DMD",
@@ -1533,7 +2917,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 768-3801",
   "dentist": "Dr. Hee Yon Koh",
   "specialty": "General",
-  "email": "kohdental1@gmail.com"
+  "email": "kohdental1@gmail.com",
  },
  {
   "name": "Hochwald David DDS",
@@ -1544,7 +2928,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 766-6560",
   "dentist": "Dr. Hochwald David",
   "specialty": "Oral Surgery",
-  "email": "office@hbomfs.com"
+  "email": "office@hbomfs.com",
+ },
+ {
+  "name": "Holistic Dental Arts",
+  "address": "1401 N Tustin Ave #345",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(657) 600-8425",
+  "dentist": "Ayman Zraiqat",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Hoover Oral Surgery",
+  "address": "801 N Tustin Ave #705",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 835-8873",
+  "dentist": "Austin Hoover",
+  "specialty": "Oral Surgery",
+  "email": "office@hooveroralsurgery.com",
+ },
+ {
+  "name": "Huntington Beach Prosthodontics",
+  "address": "16141 Bolsa Chica St # C",
+  "city": "Huntington Beach",
+  "state": "CA",
+  "zip": "92649",
+  "phone": "(714) 846-1386",
+  "dentist": "Dr. Favian Cheong; Dr. Janelle Cheong",
+  "specialty": "Prosthodontics",
+  "email": "hbprosth@gmail.com",
  },
  {
   "name": "I Love My Dentist",
@@ -1555,18 +2972,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 366-1111",
   "dentist": "Dr. Jaesung Kim, DMD",
   "specialty": "General",
-  "email": ""
- },
- {
-  "name": "IQ Dental Group",
-  "address": "22421 El Toro Rd Ste E",
-  "city": "Lake Forest",
-  "state": "CA",
-  "zip": "92630",
-  "phone": "(949) 770-4734",
-  "dentist": "",
-  "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Ian H. Rodd, DDS Cosmetic Dental Center",
@@ -1577,7 +2983,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 489-3262",
   "dentist": "Dr. Ian H. Rodd",
   "specialty": "Cosmetic",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Ignite Dental",
+  "address": "17451 Bastanchury Rd, Ste 104A",
+  "city": "Yorba Linda",
+  "state": "CA",
+  "zip": "92886",
+  "phone": "(714) 524-7663",
+  "dentist": "Dr. Eric Huang",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Integrity Endodontics",
+  "address": "2121 East Coast Hwy #100",
+  "city": "Corona Del Mar",
+  "state": "CA",
+  "zip": "92625",
+  "phone": "(949) 763-3004",
+  "dentist": "Dr. John Buoncristiani",
+  "specialty": "Endodontics",
+  "email": "",
+ },
+ {
+  "name": "IQ Dental Group",
+  "address": "22421 El Toro Rd Ste E",
+  "city": "Lake Forest",
+  "state": "CA",
+  "zip": "92630",
+  "phone": "(949) 770-4734",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Irvine Oral Surgery & Dental Implant Center",
@@ -1588,7 +3027,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 679-3470",
   "dentist": "",
   "specialty": "Oral Surgery / Implants",
-  "email": "irvineoralsurgery@gmail.com"
+  "email": "irvineoralsurgery@gmail.com",
+ },
+ {
+  "name": "Irwin Jerome Wedner",
+  "address": "1321 N Harbor Blvd",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92835",
+  "phone": "(714) 879-0085",
+  "dentist": "Dr. Irwin Jerome Wedner",
+  "specialty": "Periodontics",
+  "email": "",
  },
  {
   "name": "Island Dentistry",
@@ -1599,7 +3049,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 497-4900",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Jack Ringer DDS",
+  "address": "5765 E Santa Ana Canyon Rd Suite A",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 974-0313",
+  "dentist": "Jack Ringer",
+  "specialty": "General / Cosmetic",
+  "email": "",
+ },
+ {
+  "name": "Jacqueline Younesi Dentistry",
+  "address": "2121 East Coast Hwy #230",
+  "city": "Corona Del Mar",
+  "state": "CA",
+  "zip": "92625",
+  "phone": "(949) 409-9895",
+  "dentist": "Dr. Jacqueline Younesi",
+  "specialty": "General / Cosmetic",
+  "email": "",
  },
  {
   "name": "James M Meeks DDS MS",
@@ -1610,7 +3082,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 347-2525",
   "dentist": "Dr. James M Meeks",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "James M. Kahal DDS Inc.",
+  "address": "25261 Paseo De Valencia #1",
+  "city": "Laguna Woods",
+  "state": "CA",
+  "zip": "92637",
+  "phone": "(949) 830-0340",
+  "dentist": "Dr. James Kahal",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Jazayeri Nushin DDS",
@@ -1621,7 +3104,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 559-6988",
   "dentist": "Dr. Jazayeri Nushin",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Jeanette Thai",
@@ -1632,7 +3115,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 837-8482",
   "dentist": "",
   "specialty": "Periodontics / Orthodontics / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Jeff Kindseth, DDS (Dana Point Dental Care)",
@@ -1643,7 +3126,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-2152",
   "dentist": "Dr. Jeff Kindseth",
   "specialty": "General / Cosmetic",
-  "email": "jeffkindsethdds@aol.com"
+  "email": "jeffkindsethdds@aol.com",
  },
  {
   "name": "Jensen Robert DDS",
@@ -1654,7 +3137,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 646-3900",
   "dentist": "Dr. Jensen Robert",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Joanne Suarez Martinez, DDS",
@@ -1665,7 +3148,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 349-0303",
   "dentist": "Dr. Joanne Suarez Martinez",
   "specialty": "Pediatric",
-  "email": "records@secure.underthesea2thdr.com"
+  "email": "records@secure.underthesea2thdr.com",
+ },
+ {
+  "name": "Joeun Dental Group",
+  "address": "12620 Brookhurst St",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92840",
+  "phone": "(714) 539-8947",
+  "dentist": "not found",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "John E. Taylor, DDS",
@@ -1676,7 +3170,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 542-7200",
   "dentist": "Dr. John E. Taylor",
   "specialty": "General",
-  "email": "appoint@drjohntaylor.com"
+  "email": "appoint@drjohntaylor.com",
+ },
+ {
+  "name": "John U Choi",
+  "address": "301 W Bastanchury Rd #255",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92835",
+  "phone": "(714) 449-8650",
+  "dentist": "Dr. John U Choi",
+  "specialty": "Periodontics",
+  "email": "",
  },
  {
   "name": "Jonathan R. Draper, DMD",
@@ -1687,7 +3192,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 248-5555",
   "dentist": "Dr. Jonathan R. Draper",
   "specialty": "General",
-  "email": "jondraperdds@gmail.com"
+  "email": "jondraperdds@gmail.com",
+ },
+ {
+  "name": "JSM Implants & Dentistry",
+  "address": "18102 Irvine Blvd 201, Suite 201",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 426-9240",
+  "dentist": "not found",
+  "specialty": "Prosthodontics / Implants",
+  "email": "",
  },
  {
   "name": "Judy Cho Slone, DDS",
@@ -1698,7 +3214,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 493-1158",
   "dentist": "Dr. Judy Cho Slone",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Jungle of Smiles - Dentistry for Children",
@@ -1709,7 +3225,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 716-1500",
   "dentist": "",
   "specialty": "Pediatric",
-  "email": "office@jungleofsmiles.com"
+  "email": "office@jungleofsmiles.com",
  },
  {
   "name": "Kathy Mortazavi",
@@ -1720,7 +3236,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 586-6114",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Kelly Gibson",
@@ -1731,7 +3247,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 596-6690",
   "dentist": "",
   "specialty": "General",
-  "email": "info@kellygibsondds.com"
+  "email": "info@kellygibsondds.com",
  },
  {
   "name": "Kelly McDonough, DDS A Dental Corp",
@@ -1742,7 +3258,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 487-7779",
   "dentist": "Dr. Kelly McDonough",
   "specialty": "General / Implants",
-  "email": "office@kellymcdonoughdds.com"
+  "email": "office@kellymcdonoughdds.com",
+ },
+ {
+  "name": "Ken Garcia Dentistry",
+  "address": "24953 Paseo De Valencia Unit 13C",
+  "city": "Laguna Woods",
+  "state": "CA",
+  "zip": "92637",
+  "phone": "(949) 715-1444",
+  "dentist": "Dr. Ken Garcia",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Kent T Ochiai, DDS",
+  "address": "17501 Irvine Blvd Ste 201",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 542-9606",
+  "dentist": "Dr. Kent T. Ochiai",
+  "specialty": "Prosthodontics",
+  "email": "",
  },
  {
   "name": "Kevin Brewer DDS",
@@ -1753,7 +3291,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(844) 204-0234",
   "dentist": "Dr. Kevin Brewer",
   "specialty": "Oral Surgery",
-  "email": "info@oralsurgerycalifornia.com"
+  "email": "info@oralsurgerycalifornia.com",
+ },
+ {
+  "name": "Kevin Taylor DDS",
+  "address": "2716 E Coast Hwy",
+  "city": "Corona Del Mar",
+  "state": "CA",
+  "zip": "92625",
+  "phone": "(949) 644-7162",
+  "dentist": "Dr. Kevin Taylor",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Khoa Dai Le DDS Inc",
+  "address": "8181 Bolsa Ave",
+  "city": "Midway City",
+  "state": "CA",
+  "zip": "92655",
+  "phone": "(714) 698-8181",
+  "dentist": "Khoa Dai Le DDS; Ivane Le-Nguyen DMD; Daniel Dzung Tran DDS",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Kimball Orthodontics",
@@ -1764,7 +3324,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 363-3350",
   "dentist": "Dr. Peter Kimball",
   "specialty": "Orthodontics",
-  "email": "info@kimballortho.com"
+  "email": "info@kimballortho.com",
  },
  {
   "name": "Kimberly Hiroshige Okumura",
@@ -1775,7 +3335,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 847-2507",
   "dentist": "",
   "specialty": "General",
-  "email": "info@kimberlyokumuradds.com"
+  "email": "info@kimberlyokumuradds.com",
  },
  {
   "name": "Kord Cosmetic Dentistry",
@@ -1786,7 +3346,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 423-3692",
   "dentist": "",
   "specialty": "Implants / Orthodontics / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Koyanagi Dental Ceramics",
@@ -1797,7 +3357,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 429-0981",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Kurt Schneider, DDS",
@@ -1808,7 +3368,51 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 380-0700",
   "dentist": "Dr. Kurt Schneider",
   "specialty": "General",
-  "email": "admin@sydentistry.com"
+  "email": "admin@sydentistry.com",
+ },
+ {
+  "name": "La Habra Advanced Dentistry",
+  "address": "1400 W Imperial Hwy Suite I",
+  "city": "La Habra",
+  "state": "CA",
+  "zip": "90631",
+  "phone": "(562) 690-7796",
+  "dentist": "Patrick O'Connor DDS",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "La Habra Dentistry & Oral Surgery",
+  "address": "581 W La Habra Blvd",
+  "city": "La Habra",
+  "state": "CA",
+  "zip": "90631",
+  "phone": "(562) 837-2791",
+  "dentist": "",
+  "specialty": "Oral Surgery",
+  "email": "",
+ },
+ {
+  "name": "La Habra Modern Dentistry and Orthodontics",
+  "address": "1701 W Imperial Hwy Ste B",
+  "city": "La Habra",
+  "state": "CA",
+  "zip": "90631",
+  "phone": "(562) 690-5729",
+  "dentist": "Noor Rahimi DDS",
+  "specialty": "General / Orthodontics",
+  "email": "",
+ },
+ {
+  "name": "La Palma Dental Care",
+  "address": "7881 Valley View St",
+  "city": "La Palma",
+  "state": "CA",
+  "zip": "90623",
+  "phone": "(714) 739-2727",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Ladera Orthodontics",
@@ -1819,7 +3423,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 272-8782",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "info@laderaortho.com"
+  "email": "info@laderaortho.com",
  },
  {
   "name": "Ladera Smile Dentistry",
@@ -1830,7 +3434,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 429-0995",
   "dentist": "",
   "specialty": "General",
-  "email": "diamond0104@yahoo.com"
+  "email": "diamond0104@yahoo.com",
  },
  {
   "name": "Laguna Beach Dental Arts - Teagan Willes, DDS",
@@ -1841,7 +3445,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 494-8511",
   "dentist": "Dr. Laguna Beach Dental Arts - Teagan Willes",
   "specialty": "General",
-  "email": "info@lagunabeachdentalarts.com"
+  "email": "info@lagunabeachdentalarts.com",
  },
  {
   "name": "Laguna Beach Dental Excellence",
@@ -1852,7 +3456,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 822-7440",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Laguna Beach Endodontics and Microsurgery",
@@ -1863,7 +3467,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 715-0770",
   "dentist": "",
   "specialty": "Endodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Laguna Beach Smile",
@@ -1874,7 +3478,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 494-2111",
   "dentist": "",
   "specialty": "Oral Surgery / Implants / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Laguna Dental",
@@ -1885,7 +3489,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 360-4241",
   "dentist": "",
   "specialty": "General",
-  "email": "lagunadental@aol.com"
+  "email": "lagunadental@aol.com",
  },
  {
   "name": "Laguna Dental & Orthodontics",
@@ -1896,7 +3500,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 831-2905",
   "dentist": "Dr. Fariba Bigdeli",
   "specialty": "General / Orthodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Laguna Family Dentistry",
@@ -1907,7 +3511,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 494-7522",
   "dentist": "",
   "specialty": "General",
-  "email": "info@lagunafamilydentistry.com"
+  "email": "info@lagunafamilydentistry.com",
  },
  {
   "name": "Laguna Hills Dental",
@@ -1918,7 +3522,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 855-0450",
   "dentist": "",
   "specialty": "General",
-  "email": "info@lagunahillsdental.com"
+  "email": "info@lagunahillsdental.com",
  },
  {
   "name": "Laguna Hills Dental Arts",
@@ -1929,7 +3533,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 830-9671",
   "dentist": "",
   "specialty": "General / Cosmetic",
-  "email": "frontdesk@lagunahillsdentalarts.com"
+  "email": "frontdesk@lagunahillsdentalarts.com",
  },
  {
   "name": "Laguna Hills Oral Maxillofacial and Implant Surgery",
@@ -1940,7 +3544,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 768-4071",
   "dentist": "Dr. Michelle Pashley",
   "specialty": "Oral Surgery / Implants",
-  "email": "info@lagunahillsoralsurgery.com"
+  "email": "info@lagunahillsoralsurgery.com",
  },
  {
   "name": "Laguna Niguel Dental",
@@ -1951,7 +3555,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 363-2010",
   "dentist": "Dr. Houman Rahnama",
   "specialty": "General",
-  "email": "info@lagunanigueldental.com"
+  "email": "info@lagunanigueldental.com",
  },
  {
   "name": "Laguna Niguel Dental Group",
@@ -1962,7 +3566,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 389-9195",
   "dentist": "",
   "specialty": "General / Oral Surgery / Periodontics",
-  "email": "credentialing@pacden.com"
+  "email": "credentialing@pacden.com",
  },
  {
   "name": "Laguna Niguel Endodontics",
@@ -1973,7 +3577,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 415-3636",
   "dentist": "",
   "specialty": "Endodontics",
-  "email": "office@lagunaniguelendo.com"
+  "email": "office@lagunaniguelendo.com",
  },
  {
   "name": "Laguna Spa Dentistry",
@@ -1984,7 +3588,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 951-7645",
   "dentist": "",
   "specialty": "General / Implants",
-  "email": "smile@lagunaspadentistry.com"
+  "email": "smile@lagunaspadentistry.com",
+ },
+ {
+  "name": "Laguna Woods Dental Care",
+  "address": "24902 Moulton Pkwy Suite 100",
+  "city": "Laguna Woods",
+  "state": "CA",
+  "zip": "92637",
+  "phone": "(949) 619-4162",
+  "dentist": "Dr. Mohsin Mahmood; Dr. Ankita Sharma",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Lake & Komae",
+  "address": "16882 Bolsa Chica St Ste 204",
+  "city": "Huntington Beach",
+  "state": "CA",
+  "zip": "92649",
+  "phone": "(714) 846-2837",
+  "dentist": "Dr. Robert Lake; Dr. Glenn Komae",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Lake Forest Dental Center",
@@ -1995,7 +3621,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 855-1161",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Lake Forest Dental Health Care",
@@ -2006,7 +3632,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 581-1000",
   "dentist": "",
   "specialty": "General",
-  "email": "Front@lfdhc.com"
+  "email": "Front@lfdhc.com",
+ },
+ {
+  "name": "Lake Forest Dentistry",
+  "address": "26700 Towne Centre Dr Ste 140",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 595-4322",
+  "dentist": "Luan Nguyen; Thoa Bui",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Laser Dental Center",
@@ -2017,7 +3654,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 704-5270",
   "dentist": "",
   "specialty": "General",
-  "email": "lagunadentalcenter@gmail.com"
+  "email": "lagunadentalcenter@gmail.com",
+ },
+ {
+  "name": "Lavender Dentistry",
+  "address": "2001 E 4th St #102",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 202-4344",
+  "dentist": "",
+  "specialty": "General",
+  "email": "lavenderdentistry@gmail.com",
  },
  {
   "name": "Law Chi T DDS",
@@ -2028,7 +3676,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 646-5411",
   "dentist": "Dr. Law Chi T",
   "specialty": "General",
-  "email": "appts@baysidedentalarts.com"
+  "email": "appts@baysidedentalarts.com",
+ },
+ {
+  "name": "Linda Vista Family Dental",
+  "address": "1041 E Yorba Linda Blvd #301",
+  "city": "Placentia",
+  "state": "CA",
+  "zip": "92870",
+  "phone": "(714) 524-8866",
+  "dentist": "Dr. Stephen G. Kim",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Little Heroes of Orange County Pediatric Dentistry",
@@ -2039,7 +3698,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 342-1484",
   "dentist": "",
   "specialty": "Pediatric",
-  "email": "info@littleheroespediatric.com"
+  "email": "info@littleheroespediatric.com",
  },
  {
   "name": "Lollipop Dental - Costa Mesa",
@@ -2050,7 +3709,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 592-0039",
   "dentist": "",
   "specialty": "Pediatric",
-  "email": "smile@lollipopdental.com"
+  "email": "smile@lollipopdental.com",
  },
  {
   "name": "Lollipop Dental - Lake Forest",
@@ -2061,10 +3720,76 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 250-1100",
   "dentist": "",
   "specialty": "Pediatric",
-  "email": ""
+  "email": "",
  },
  {
-  "name": "Löberg Dental Center",
+  "name": "Lollipop Dental - Placentia",
+  "address": "1041 E Yorba Linda Blvd",
+  "city": "Placentia",
+  "state": "CA",
+  "zip": "92870",
+  "phone": "(714) 528-8252",
+  "dentist": "Dr. Mary Pham",
+  "specialty": "Pediatric",
+  "email": "",
+ },
+ {
+  "name": "Lombardi Bros Dental Practice",
+  "address": "26700 Towne Centre Dr #200",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 830-3511",
+  "dentist": "Salvatore Lombardi",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Los Alamitos Dental Care",
+  "address": "3551 Farquhar Ave #102",
+  "city": "Los Alamitos",
+  "state": "CA",
+  "zip": "90720",
+  "phone": "(562) 598-4111",
+  "dentist": "Dr. John Wallace; Dr. Michael Zell; Dr. Josh Winer",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Los Alamitos Dental Implants and Oral Surgery",
+  "address": "11162 Los Alamitos Blvd",
+  "city": "Los Alamitos",
+  "state": "CA",
+  "zip": "90720",
+  "phone": "(562) 598-8604",
+  "dentist": "Dr. Noah Koraym",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
+ },
+ {
+  "name": "Los Alamitos Family Dentistry",
+  "address": "5373 Katella Ave Suite C",
+  "city": "Los Alamitos",
+  "state": "CA",
+  "zip": "90720",
+  "phone": "(562) 598-7914",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Los Alamitos Periodontics and Dental Implants",
+  "address": "4281 Katella Ave Unit 112",
+  "city": "Los Alamitos",
+  "state": "CA",
+  "zip": "90720",
+  "phone": "(714) 484-8700",
+  "dentist": "Dr. Jeffrey J. McCullough; Dr. Aline Yaghsezian; Dr. Ivana Yi",
+  "specialty": "Periodontics / Implants",
+  "email": "hello@losalperio.com",
+ },
+ {
+  "name": "L\u00f6berg Dental Center",
   "address": "23141 Moulton Pkwy Ste 210",
   "city": "Laguna Hills",
   "state": "CA",
@@ -2072,7 +3797,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 586-1930",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Mai Bright Smiles",
@@ -2083,7 +3808,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 446-4536",
   "dentist": "",
   "specialty": "General / Cosmetic",
-  "email": "maibrightsmiles@gmail.com"
+  "email": "maibrightsmiles@gmail.com",
+ },
+ {
+  "name": "Mai Tran",
+  "address": "14441 Brookhurst St",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92843",
+  "phone": "(714) 775-6888",
+  "dentist": "Dr. Mai Pl Tran",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Mani Zarnegar",
@@ -2094,7 +3830,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 581-5055",
   "dentist": "",
   "specialty": "General / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Mark A. Cruz, DDS",
@@ -2105,7 +3841,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-1006",
   "dentist": "Dr. Mark A. Cruz",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Mark A. George, DDS",
+  "address": "1140 West La Veta Avenue, Suite 530",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92868",
+  "phone": "(714) 953-1000",
+  "dentist": "Dr. Mark A. George",
+  "specialty": "Prosthodontics / Implants",
+  "email": "",
+ },
+ {
+  "name": "Marlene A. Miller, DDS",
+  "address": "18102 Irvine Blvd",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 544-5337",
+  "dentist": "Dr. Marlene A. Miller",
+  "specialty": "Periodontics / Implants",
+  "email": "",
  },
  {
   "name": "Maxillofacial Surgery Institute",
@@ -2116,7 +3874,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 818-3223",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Mehta Dental Group",
+  "address": "330 N State College Blvd 105",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92806",
+  "phone": "(714) 772-5005",
+  "dentist": "Dr. Ashok Mehta",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Michael Belda DDS",
+  "address": "6318 E Santa Ana Canyon Rd",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 921-9992",
+  "dentist": "Michael Belda",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Michael P. Blum, DDS",
+  "address": "1211 W La Palma Ave",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92801",
+  "phone": "(714) 772-2200",
+  "dentist": "Dr. Michael P. Blum",
+  "specialty": "Oral Surgery",
+  "email": "",
  },
  {
   "name": "Michael Shannon, DDS",
@@ -2127,7 +3918,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 388-5437",
   "dentist": "Dr. Michael Shannon",
   "specialty": "Pediatric",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Milestone Oral Surgery and Implant Center",
@@ -2138,7 +3929,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 647-4774",
   "dentist": "",
   "specialty": "Oral Surgery / Implants",
-  "email": "info@mosaicpn.com"
+  "email": "info@mosaicpn.com",
  },
  {
   "name": "Mission Dental Implant Center",
@@ -2149,7 +3940,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 364-2935",
   "dentist": "",
   "specialty": "Implants",
-  "email": "doctoralmanesh@gmail.com"
+  "email": "doctoralmanesh@gmail.com",
  },
  {
   "name": "Mission Ranch Dental Aesthetics",
@@ -2160,7 +3951,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 388-6325",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Mohammad Shiraz Haider",
@@ -2171,7 +3962,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 472-4200",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Monarch Dental Arts",
@@ -2182,7 +3973,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 392-4222",
   "dentist": "",
   "specialty": "General / Cosmetic",
-  "email": "office@monarchdentalarts.com"
+  "email": "office@monarchdentalarts.com",
  },
  {
   "name": "Monarch View Dental",
@@ -2193,18 +3984,62 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 496-1222",
   "dentist": "Dr. Judy Tiffany, DDS",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "My Kid's Dentist & Orthodontics",
+  "address": "5701 E Santa Ana Canyon Rd Ste L",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 974-4543",
+  "dentist": "",
+  "specialty": "Pediatric / Orthodontics",
+  "email": "",
+ },
+ {
+  "name": "My Smile Family Dental",
+  "address": "2414 S Fairview St #101",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92704",
+  "phone": "(714) 617-4294",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "MySmile Dental Care",
+  "address": "5568 E Santa Ana Canyon Rd",
+  "city": "Anaheim Hills",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 998-4151",
+  "dentist": "Mehru Bhatia",
+  "specialty": "General / Cosmetic",
+  "email": "info@mysmiledentalcare.com",
+ },
+ {
+  "name": "Nakamura Orthodontics",
+  "address": "21702 Plano Trabuco Rd Ste A",
+  "city": "Trabuco Canyon",
+  "state": "CA",
+  "zip": "92679",
+  "phone": "(949) 858-4626",
+  "dentist": "Howard M. Nakamura DDS MS",
+  "specialty": "Orthodontics",
+  "email": "",
  },
  {
   "name": "Nazih A. Kader, DDS",
-  "address": "31401 Camino Capistrano Ste 6, San Juan Capistrano, CA 92675 (nearest listed office; no Dana Point office found in sources — also listed in Laguna Niguel)",
+  "address": "31401 Camino Capistrano Ste 6, San Juan Capistrano, CA 92675 (nearest listed office; no Dana Point office found in sources \u2014 also listed in Laguna Niguel)",
   "city": "Dana Point",
   "state": "CA",
   "zip": "",
   "phone": "(949) 240-0295",
   "dentist": "Dr. Nazih A. Kader",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Nellie Gail Orthodontics",
@@ -2215,7 +4050,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 362-9971",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "info@ngorthodontics.com"
+  "email": "info@ngorthodontics.com",
+ },
+ {
+  "name": "Nelson T. Yen",
+  "address": "130 Laguna Rd Ste B",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92835",
+  "phone": "(714) 441-0436",
+  "dentist": "Dr. Nelson T. Yen",
+  "specialty": "Periodontics",
+  "email": "",
  },
  {
   "name": "New Life Dental Implant Center",
@@ -2226,7 +4072,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 386-2766",
   "dentist": "",
   "specialty": "Implants",
-  "email": "info@newlifeimplantcenter.com"
+  "email": "info@newlifeimplantcenter.com",
  },
  {
   "name": "Newport Beach Oral Surgery & Implants by Dr. Nader Salib",
@@ -2237,7 +4083,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 204-0775",
   "dentist": "",
   "specialty": "Oral Surgery / Implants",
-  "email": "frontoffice@nboralsurgeryimplants.com"
+  "email": "frontoffice@nboralsurgeryimplants.com",
  },
  {
   "name": "Newport Oral Surgery",
@@ -2248,7 +4094,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 727-4633",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": "info@newportoralsurgery.com"
+  "email": "info@newportoralsurgery.com",
  },
  {
   "name": "Newport Oral Surgery",
@@ -2259,7 +4105,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 727-4633",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": "ladera@newportoralsurgery.com"
+  "email": "ladera@newportoralsurgery.com",
+ },
+ {
+  "name": "Newport Oral Surgery",
+  "address": "800 Corporate Dr Ste 260",
+  "city": "Ladera Ranch",
+  "state": "CA",
+  "zip": "92694",
+  "phone": "(949) 727-4633",
+  "dentist": "",
+  "specialty": "Oral Surgery",
+  "email": "ladera@newportoralsurgery.com",
  },
  {
   "name": "Newport Oral Surgery",
@@ -2270,7 +4127,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 760-1661",
   "dentist": "Dr. Gary Wyatt",
   "specialty": "Oral Surgery",
-  "email": "info@newportoralsurgery.com"
+  "email": "info@newportoralsurgery.com",
  },
  {
   "name": "Nguyen Family Orthodontics",
@@ -2281,7 +4138,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-5882",
   "dentist": "Dr. Nguyen",
   "specialty": "Orthodontics",
-  "email": "info@lagunabraces.com"
+  "email": "info@lagunabraces.com",
  },
  {
   "name": "Nguyen Hung Thu DDS",
@@ -2292,7 +4149,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 957-1012",
   "dentist": "Dr. Nguyen Hung Thu",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Nguyen T. Nguyen DMD Inc",
+  "address": "8102 Westminster Blvd. Ste B",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 897-3100",
+  "dentist": "Dr. Nguyen T. Nguyen",
+  "specialty": "Periodontics",
+  "email": "",
  },
  {
   "name": "Nhu Q. Tran, DDS (SC Kids Dentist)",
@@ -2303,7 +4171,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 481-5437",
   "dentist": "Dr. Nhu Q. Tran",
   "specialty": "Pediatric",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Nielsen Nina a DDS",
@@ -2314,7 +4182,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 786-5665",
   "dentist": "Dr. Nielsen Nina a",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Niguel Coast Oral Surgery",
@@ -2325,7 +4193,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 240-2280",
   "dentist": "Dr. Sebastian East; Dr. Eric Baker, DDS, MD",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Niguel Family Dentistry",
@@ -2336,7 +4204,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 710-4956",
   "dentist": "Dr. Soraya Mahran",
   "specialty": "General",
-  "email": "info@niguelfamilydentistry.com"
+  "email": "info@niguelfamilydentistry.com",
  },
  {
   "name": "Nobel Dental Art",
@@ -2347,7 +4215,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(310) 212-1260",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "North Tustin Dental Associates",
+  "address": "12231 Newport Ave",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 838-8620",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Nour Dental",
+  "address": "12581 Newport Ave",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 734-9519",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Nu Smile Dental Center",
@@ -2358,7 +4248,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 546-2410",
   "dentist": "",
   "specialty": "General",
-  "email": "nusmiledental99@gmail.com"
+  "email": "nusmiledental99@gmail.com",
  },
  {
   "name": "O Dental",
@@ -2369,7 +4259,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 487-6780",
   "dentist": "Dr. Anmar Obaidi",
   "specialty": "General / Implants",
-  "email": "info@obaididental.com"
+  "email": "info@obaididental.com",
  },
  {
   "name": "OC Centers for Oral Surgery & Dental Implants",
@@ -2380,7 +4270,51 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 760-1600",
   "dentist": "Dr. David R. Cummings",
   "specialty": "Oral Surgery / Implants",
-  "email": "nboffice@oralsurgeryteam.com"
+  "email": "nboffice@oralsurgeryteam.com",
+ },
+ {
+  "name": "OC Dental Center",
+  "address": "2700 S Bristol St",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92704",
+  "phone": "(714) 966-9000",
+  "dentist": "Pooneh Sabo",
+  "specialty": "General / Implants",
+  "email": "frontdesk@ocdentalcenter.com",
+ },
+ {
+  "name": "OC Dental Specialty Group",
+  "address": "1920 17th St Ste 101",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 689-8168",
+  "dentist": "Ameet Chopra; Tricia Bato; Alfred Penhaskashi; Joshua Shayefar; Aiham Machhadani",
+  "specialty": "Periodontics / Oral Surgery",
+  "email": "",
+ },
+ {
+  "name": "OC Dental Studio",
+  "address": "1200 N Tustin Ave Suite 102",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 835-2215",
+  "dentist": "Janelle Comfort; Brooks Morgan",
+  "specialty": "General",
+  "email": "hello@ocdentalstudio.com",
+ },
+ {
+  "name": "OC Graceful Smiles",
+  "address": "17502 Irvine Blvd, Suite B",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 838-1111",
+  "dentist": "Dr. Mili Patel",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "OC Kids Dental",
@@ -2391,7 +4325,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 362-9860",
   "dentist": "",
   "specialty": "Pediatric",
-  "email": "info@ockidsdental.com"
+  "email": "info@ockidsdental.com",
+ },
+ {
+  "name": "OC Max Surgery",
+  "address": "17452 Irvine Blvd #100",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 838-4141",
+  "dentist": "Dr. Farzin Farshidi; Dr. William Kwon",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
  },
  {
   "name": "OC Oral Surgery",
@@ -2402,7 +4347,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 364-0220",
   "dentist": "Dr. Junil Ahn",
   "specialty": "Oral Surgery",
-  "email": "staff@ocoralsurgery.com"
+  "email": "staff@ocoralsurgery.com",
  },
  {
   "name": "OC Perfect Smile",
@@ -2413,7 +4358,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 837-7112",
   "dentist": "Dr. Eric H. Cho",
   "specialty": "General",
-  "email": "ocperfectsmile@gmail.com"
+  "email": "ocperfectsmile@gmail.com",
+ },
+ {
+  "name": "OC Prosthodontics",
+  "address": "9900 McFadden Avenue #204",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 852-3357",
+  "dentist": "Dr. Jenny Le; Dr. Iman Madi",
+  "specialty": "Prosthodontics / Periodontics / Oral Surgery / Implants",
+  "email": "",
  },
  {
   "name": "OC Splendid Smiles",
@@ -2424,7 +4380,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 855-3368",
   "dentist": "Dr. Marianne Tanios",
   "specialty": "Cosmetic / General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Ocean Oral and Maxillofacial Surgery",
@@ -2435,7 +4391,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 515-4935",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Ocean Oral and Maxillofacial Surgery",
@@ -2446,7 +4402,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 841-4954",
   "dentist": "Dr. Rick Berrios",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Ocean View Dental Care (Aviara - San Clemente)",
@@ -2457,7 +4413,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 388-0780",
   "dentist": "not found (board-certified periodontist on staff)",
   "specialty": "General / Periodontics / Implants / Orthodontics",
-  "email": "info@oceanviewdentist.com"
+  "email": "info@oceanviewdentist.com",
+ },
+ {
+  "name": "Oceanic Dental",
+  "address": "17991 Euclid St",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(657) 608-2736",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Olsen Orthodontics",
@@ -2468,7 +4435,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 542-7799",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "ocbraces@gmail.com"
+  "email": "ocbraces@gmail.com",
  },
  {
   "name": "Olson Farnoush DDS Modern Dentistry",
@@ -2479,7 +4446,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 764-0122",
   "dentist": "Dr. Olson Farnoush",
   "specialty": "General / Cosmetic",
-  "email": "info@newportmoderndentistry.com"
+  "email": "info@newportmoderndentistry.com",
+ },
+ {
+  "name": "OraCare Dental",
+  "address": "724 N Rose Dr",
+  "city": "Placentia",
+  "state": "CA",
+  "zip": "92870",
+  "phone": "(714) 727-3636",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Orange Coast Cosmetic Dentistry",
@@ -2490,7 +4468,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 495-6322",
   "dentist": "",
   "specialty": "Cosmetic",
-  "email": "info@oc.dental"
+  "email": "info@oc.dental",
+ },
+ {
+  "name": "Orange Coast Dental",
+  "address": "1717 Old Tustin Ave",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 835-9188",
+  "dentist": "Maryam Nazeri",
+  "specialty": "General / Cosmetic",
+  "email": "",
+ },
+ {
+  "name": "Orange Coast Oral and Maxillofacial Surgery",
+  "address": "17150 Euclid St #300",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(714) 444-2274",
+  "dentist": "Dr. Ron Vuong",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
  },
  {
   "name": "Orange Coast Orthodontics",
@@ -2501,7 +4501,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 305-0550",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "office@orangecoastortho.com"
+  "email": "office@orangecoastortho.com",
  },
  {
   "name": "Orange County Centers for Oral Surgery & Dental Implants",
@@ -2512,7 +4512,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 586-7000",
   "dentist": "Dr. Rex C. Moody; Dr. David W. Nicholls; Dr. Eduard Balasanian",
   "specialty": "Oral Surgery / Implants",
-  "email": "MVoffice@oralsurgeryteam.com"
+  "email": "MVoffice@oralsurgeryteam.com",
  },
  {
   "name": "Orange County Endodontics",
@@ -2523,7 +4523,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 457-0223",
   "dentist": "",
   "specialty": "Endodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Orange County Oral Surgery and Periodontics",
@@ -2534,7 +4534,62 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 888-0332",
   "dentist": "",
   "specialty": "Oral Surgery / Periodontics",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Orange County Prosthodontics",
+  "address": "8101 E Kaiser Blvd #120",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92808",
+  "phone": "(714) 974-0949",
+  "dentist": "Pooya Soltanzadeh",
+  "specialty": "Prosthodontics",
+  "email": "drpooyadds@gmail.com",
+ },
+ {
+  "name": "Orange Periodontics and Dental Implantology",
+  "address": "1122 E Lincoln Ave, Suite 209",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92865",
+  "phone": "(714) 637-1600",
+  "dentist": "Dr. Cliff Lee; Dr. Sepi Lee",
+  "specialty": "Periodontics / Implants",
+  "email": "contact@ocperio.com",
+ },
+ {
+  "name": "Orange Premier Dental",
+  "address": "1665 E Lincoln Ave",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92865",
+  "phone": "(714) 646-1871",
+  "dentist": "Dr. Shierf Elgamal",
+  "specialty": "General / Implants",
+  "email": "orangepremierdental@gmail.com",
+ },
+ {
+  "name": "Orange Village Dentistry",
+  "address": "2393 N Tustin St A",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92865",
+  "phone": "(714) 453-0215",
+  "dentist": "Dr. Henry Nguyen",
+  "specialty": "General / Oral Surgery / Periodontics",
+  "email": "",
+ },
+ {
+  "name": "Orovida Cosmetic & Family Dentistry",
+  "address": "31991 Dove Canyon Dr Ste 100B",
+  "city": "Trabuco Canyon",
+  "state": "CA",
+  "zip": "92679",
+  "phone": "(949) 835-0035",
+  "dentist": "Juste Ruzelyte DDS",
+  "specialty": "General / Cosmetic",
+  "email": "DrJuste@orovidadentistry.com",
  },
  {
   "name": "Ortega Cottage Dentistry",
@@ -2545,7 +4600,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 749-2868",
   "dentist": "",
   "specialty": "General",
-  "email": "ortegacottagedentistry@gmail.com"
+  "email": "ortegacottagedentistry@gmail.com",
  },
  {
   "name": "Ortega Dental Group",
@@ -2556,7 +4611,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 487-0809",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Orthognathic Surgery MD",
@@ -2567,7 +4622,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(213) 761-7804",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": "solutions@orthognathicsurgerymd.com"
+  "email": "solutions@orthognathicsurgerymd.com",
  },
  {
   "name": "Ota Craig K DDS",
@@ -2578,7 +4633,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 525-2522",
   "dentist": "Dr. Ota Craig K",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Pacific Coast Endodontics",
@@ -2589,7 +4644,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 360-9924",
   "dentist": "",
   "specialty": "Endodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Pacific Harbor Dental Group",
@@ -2600,7 +4655,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 546-6100",
   "dentist": "",
   "specialty": "Oral Surgery / Periodontics",
-  "email": "smile@pacificharbordental.com"
+  "email": "smile@pacificharbordental.com",
  },
  {
   "name": "Pacific Oral and Maxillofacial Surgery",
@@ -2611,7 +4666,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 364-0640",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Pacific Park Dental Care",
@@ -2622,7 +4677,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 362-3668",
   "dentist": "Dr. Hoa Truong",
   "specialty": "General",
-  "email": "pacificparkdentalcare@gmail.com"
+  "email": "pacificparkdentalcare@gmail.com",
  },
  {
   "name": "Pacific View Dental Group",
@@ -2633,7 +4688,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 592-4294",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Pacifica Dental",
@@ -2644,7 +4699,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 848-8211",
   "dentist": "",
   "specialty": "General",
-  "email": "info@dentistinhuntingtonbeachca.com"
+  "email": "info@dentistinhuntingtonbeachca.com",
  },
  {
   "name": "Packer Endodontics",
@@ -2655,7 +4710,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 500-6864",
   "dentist": "",
   "specialty": "Endodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Pana Orthodontics",
@@ -2666,7 +4721,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 360-0225",
   "dentist": "Dr. Marc Pana",
   "specialty": "Orthodontics",
-  "email": "info@panaorthodontics.com"
+  "email": "info@panaorthodontics.com",
+ },
+ {
+  "name": "Patrick Yoshikane, D.D.S.",
+  "address": "845 W La Veta Ave Unit 103",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92868",
+  "phone": "(714) 516-1600",
+  "dentist": "Dr. Patrick Yoshikane",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Patriot Dental (V. Mai DDS Inc)",
@@ -2677,7 +4743,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 369-7200",
   "dentist": "Dr. V. Mai",
   "specialty": "General",
-  "email": "patriot.dental@yahoo.com"
+  "email": "patriot.dental@yahoo.com",
  },
  {
   "name": "Paul Hoppe Dentistry",
@@ -2688,7 +4754,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 975-9932",
   "dentist": "",
   "specialty": "General / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Paul M. Reischl, DDS Inc",
@@ -2699,7 +4765,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 492-0166",
   "dentist": "Dr. Paul M. Reischl",
   "specialty": "General",
-  "email": "office@reischldentistry.com"
+  "email": "office@reischldentistry.com",
+ },
+ {
+  "name": "Pavilion Dental",
+  "address": "16430 Beach Blvd",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 848-8100",
+  "dentist": "Dr. Amal Hanna; Dr. Nadine Tawfik",
+  "specialty": "General / Cosmetic",
+  "email": "paviliondental@gmail.com",
  },
  {
   "name": "Pearl32 Dentistry and Wellness",
@@ -2710,7 +4787,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 830-0074",
   "dentist": "Dr. Nojan Jahedmanesh",
   "specialty": "General / Prosthodontics / Implants",
-  "email": "hello@pearl32.com"
+  "email": "hello@pearl32.com",
+ },
+ {
+  "name": "Pearly White Dental",
+  "address": "16474 Bolsa Chica St",
+  "city": "Huntington Beach",
+  "state": "CA",
+  "zip": "92649",
+  "phone": "(714) 377-3736",
+  "dentist": "Dr. Titi Dang",
+  "specialty": "General / Cosmetic",
+  "email": "mydentist@pearlywhitedental.com",
+ },
+ {
+  "name": "Pearose Dental",
+  "address": "26730 Towne Centre Dr #106",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 716-2800",
+  "dentist": "Maryam Pearose",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Pediatric Dentistry of San Clemente",
@@ -2721,7 +4820,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 361-2838",
   "dentist": "Dr. Jacob Lee; Dr. Aaron Lee",
   "specialty": "Pediatric",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Pepper Tree Dental",
+  "address": "7851 Walker St #201",
+  "city": "La Palma",
+  "state": "CA",
+  "zip": "90623",
+  "phone": "(714) 994-4334",
+  "dentist": "Ankit J. Vasa DDS; Scarlet Saini Vasa DDS",
+  "specialty": "General / Cosmetic",
+  "email": "",
+ },
+ {
+  "name": "Perfect Smile Garden Grove",
+  "address": "11101 Brookhurst Street",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92840",
+  "phone": "(714) 844-8803",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Periodontics and Dental Implants",
@@ -2732,7 +4853,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 482-6089",
   "dentist": "Dr. Ajay B. Setya",
   "specialty": "Periodontics / Implants",
-  "email": "info@ocperioandimplants.com"
+  "email": "info@ocperioandimplants.com",
+ },
+ {
+  "name": "Peter H. Leou DDS",
+  "address": "26730 Towne Centre Dr Ste 201",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 916-5888",
+  "dentist": "Peter Leou",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Platinum Dental Group",
@@ -2743,7 +4875,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 661-2052",
   "dentist": "Dr. Ben Omrani",
   "specialty": "General / Cosmetic / Implants",
-  "email": "admin@ptdentalgroup.com"
+  "email": "admin@ptdentalgroup.com",
+ },
+ {
+  "name": "Plaza Dental Care",
+  "address": "8575 Knott Ave Ste A",
+  "city": "Buena Park",
+  "state": "CA",
+  "zip": "90620",
+  "phone": "(714) 761-8575",
+  "dentist": "Edward S. Suh DMD",
+  "specialty": "General",
+  "email": "plazadentalcare@gmail.com",
+ },
+ {
+  "name": "Portola Dental",
+  "address": "26700 Towne Centre Dr Ste 260",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 916-4500",
+  "dentist": "Alex Rajabi",
+  "specialty": "General / Cosmetic",
+  "email": "",
+ },
+ {
+  "name": "Precious Implant Dental Studio",
+  "address": "8071 Bolsa Ave",
+  "city": "Midway City",
+  "state": "CA",
+  "zip": "92655",
+  "phone": "(657) 644-5536",
+  "dentist": "",
+  "specialty": "Implants",
+  "email": "timyen1975@gmail.com",
  },
  {
   "name": "Premier Dental Implant Centers",
@@ -2754,7 +4919,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 647-4709",
   "dentist": "",
   "specialty": "Implants / Cosmetic",
-  "email": "info@premierdentalimplantcenters.com"
+  "email": "info@premierdentalimplantcenters.com",
+ },
+ {
+  "name": "Premier Smiles Dentistry",
+  "address": "10601 Walker St Suite 210",
+  "city": "Cypress",
+  "state": "CA",
+  "zip": "90630",
+  "phone": "(714) 828-6331",
+  "dentist": "Dr. Nick Devani",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Primary Dental Care",
+  "address": "12462 Brookhurst St #2",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92840",
+  "phone": "(714) 537-5700",
+  "dentist": "not found",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Progressive Orthodontics",
@@ -2765,7 +4952,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 973-2266",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "info@posortho.com"
+  "email": "info@posortho.com",
+ },
+ {
+  "name": "ProSmile Dentistry",
+  "address": "26720 Towne Centre Dr Suite A",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 583-1500",
+  "dentist": "Parisa Zarbafian",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Prosthodontics & Implant Dentistry of Laguna Hills",
@@ -2776,18 +4974,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 951-7988",
   "dentist": "Dr. Antoanela Garbacea; Dr. James Kiho Kang",
   "specialty": "Prosthodontics / Implants",
-  "email": "dr.garbacea@gmail.com"
+  "email": "dr.garbacea@gmail.com",
  },
  {
-  "name": "RW Family Dentistry",
-  "address": "31654 Rancho Viejo Rd",
-  "city": "San Juan Capistrano",
+  "name": "Pure Cypress Dentist",
+  "address": "9907 Walker St",
+  "city": "Cypress",
   "state": "CA",
-  "zip": "92675",
-  "phone": "(949) 240-4337",
-  "dentist": "Dr. Eric Wilson",
-  "specialty": "General",
-  "email": ""
+  "zip": "90630",
+  "phone": "(714) 581-8585",
+  "dentist": "Dr. Khaef; Dr. Tourgoli; Dr. Sophia Nguyen",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Raji Arunachalam",
@@ -2798,7 +4996,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 481-9400",
   "dentist": "",
   "specialty": "Implants / Pediatric",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Ramona Dentistry & Sleep Apnea Fountain Valley",
+  "address": "17900 Brookhurst St C",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(714) 441-8156",
+  "dentist": "not found",
+  "specialty": "Periodontics",
+  "email": "",
  },
  {
   "name": "Rancho Niguel Dental Group",
@@ -2809,7 +5018,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 249-4180",
   "dentist": "",
   "specialty": "General",
-  "email": "kc@ranchonigueldental.com"
+  "email": "kc@ranchonigueldental.com",
  },
  {
   "name": "Rancho Orthodontics",
@@ -2820,7 +5029,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 766-2786",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Redd and Wright Implants and Periodontics",
+  "address": "25261 Paseo de Valencia Ste 4",
+  "city": "Laguna Woods",
+  "state": "CA",
+  "zip": "92637",
+  "phone": "(949) 581-6641",
+  "dentist": "Dr. Mark Redd; Dr. Edward Clark Wright",
+  "specialty": "Periodontics",
+  "email": "",
  },
  {
   "name": "Ricardo S. Mariano Jr. DMD",
@@ -2831,7 +5051,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 581-8760",
   "dentist": "Dr. Ricardo S. Mariano Jr.",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Richard Hamaty",
+  "address": "18509 Yorba Linda Blvd",
+  "city": "Yorba Linda",
+  "state": "CA",
+  "zip": "92886",
+  "phone": "(714) 779-1313",
+  "dentist": "Dr. Richard Hamaty; Dr. Michael Wasemiller",
+  "specialty": "General / Implants / Periodontics",
+  "email": "",
+ },
+ {
+  "name": "Richard Koh, D.D.S., M.S., Inc.",
+  "address": "3551 Farquhar Ave",
+  "city": "Los Alamitos",
+  "state": "CA",
+  "zip": "90720",
+  "phone": "(562) 598-3383",
+  "dentist": "Dr. Richard Koh",
+  "specialty": "Periodontics",
+  "email": "",
+ },
+ {
+  "name": "Richardson Steven M DDS",
+  "address": "235 S Flower Ave",
+  "city": "Brea",
+  "state": "CA",
+  "zip": "92821",
+  "phone": "(714) 990-3672",
+  "dentist": "Dr. Steven M Richardson",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Robert E. Meister Orthodontics",
@@ -2842,7 +5095,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 770-3161",
   "dentist": "Dr. Robert E. Meister",
   "specialty": "Orthodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Robert F. Murray, DDS",
@@ -2853,7 +5106,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 831-4655",
   "dentist": "Dr. Robert F. Murray",
   "specialty": "Orthodontics / General",
-  "email": "alisosmiles@gmail.com"
+  "email": "alisosmiles@gmail.com",
  },
  {
   "name": "Robert Hammond, DDS",
@@ -2864,7 +5117,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 830-1395",
   "dentist": "Dr. Robert Hammond",
   "specialty": "General",
-  "email": "info@thehillsdds.com"
+  "email": "info@thehillsdds.com",
  },
  {
   "name": "Robert M. Rice, DDS",
@@ -2875,7 +5128,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 643-3131",
   "dentist": "Dr. Robert M. Rice",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Roger Ho DDS",
@@ -2886,7 +5139,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 979-3970",
   "dentist": "Dr. Roger Ho",
   "specialty": "General / Cosmetic",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Rose Linda Dentistry",
+  "address": "1203 E Yorba Linda Blvd",
+  "city": "Placentia",
+  "state": "CA",
+  "zip": "92870",
+  "phone": "(714) 528-2833",
+  "dentist": "Dr. Anahita Montaser",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Rosenberg Craig DDS",
@@ -2897,7 +5161,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 841-5806",
   "dentist": "Dr. Rosenberg Craig",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Rossmoor Dental Group",
+  "address": "12419 Seal Beach Blvd",
+  "city": "Seal Beach",
+  "state": "CA",
+  "zip": "90740",
+  "phone": "(562) 431-0393",
+  "dentist": "not found",
+  "specialty": "General / Oral Surgery / Periodontics",
+  "email": "",
+ },
+ {
+  "name": "Rossmoor Family Dentistry",
+  "address": "12410 Seal Beach Blvd Ste D2",
+  "city": "Seal Beach",
+  "state": "CA",
+  "zip": "90740",
+  "phone": "(562) 430-2333",
+  "dentist": "not found",
+  "specialty": "General",
+  "email": "RossmoorFamilyDentistry@yahoo.com",
+ },
+ {
+  "name": "RW Family Dentistry",
+  "address": "31654 Rancho Viejo Rd",
+  "city": "San Juan Capistrano",
+  "state": "CA",
+  "zip": "92675",
+  "phone": "(949) 240-4337",
+  "dentist": "Dr. Eric Wilson",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Saddleback Dentistry",
@@ -2908,7 +5205,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 455-1400",
   "dentist": "Dr. David Cashman",
   "specialty": "General",
-  "email": "sbdentistry@hotmail.com"
+  "email": "sbdentistry@hotmail.com",
  },
  {
   "name": "Saddleback Periodontics",
@@ -2919,7 +5216,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 770-0548",
   "dentist": "",
   "specialty": "Periodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Saddleback Valley Dental Referral",
@@ -2930,7 +5227,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 855-2055",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Saman Mlakmi DMD.",
+  "address": "1950 E Chapman Ave Suite #1",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92831",
+  "phone": "(714) 871-8422",
+  "dentist": "Dr. Saman Malkami",
+  "specialty": "General / Implants / Oral Surgery / Periodontics",
+  "email": "",
  },
  {
   "name": "San Clemente Dental Associates / Southern California Family Dentistry",
@@ -2941,7 +5249,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 234-0500",
   "dentist": "Dr. Hossein Jahangiri; Dr. Noor O. Khedraki",
   "specialty": "General / Cosmetic / Family",
-  "email": ""
+  "email": "",
  },
  {
   "name": "San Clemente Dental Group and Orthodontics (Buehler and Reagan Dental Corporation)",
@@ -2952,7 +5260,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 366-9555",
   "dentist": "Dr. Brian D. Buehler (per directory listings)",
   "specialty": "General / Orthodontics / Oral Surgery / Periodontics / Implants",
-  "email": "smile@sanclementedental.com"
+  "email": "smile@sanclementedental.com",
  },
  {
   "name": "San Juan Family Dentistry",
@@ -2963,7 +5271,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 449-2063",
   "dentist": "Dr. Leila Khamsei",
   "specialty": "General / Cosmetic / Implants",
-  "email": "info@sanjuanfamilydental.com"
+  "email": "info@sanjuanfamilydental.com",
+ },
+ {
+  "name": "Sandi Silva, DDS",
+  "address": "13422 Newport Ave",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 544-5883",
+  "dentist": "Dr. Sandi Silva",
+  "specialty": "Periodontics",
+  "email": "",
+ },
+ {
+  "name": "Sandra L. Parker DDS Inc",
+  "address": "843 S State College Blvd",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92806",
+  "phone": "(714) 289-0421",
+  "dentist": "Dr. Sandra L. Parker",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Santa Ana Dental Group",
+  "address": "715 S Main St",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92701",
+  "phone": "(714) 835-6616",
+  "dentist": "David Cashman; Chap Yam",
+  "specialty": "General / Cosmetic",
+  "email": "",
  },
  {
   "name": "Santa Margarita Dental Group",
@@ -2974,7 +5315,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 459-9300",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Santiago Oaks Oral Surgery",
+  "address": "2811 E Katella Ave, Suite 100",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92867",
+  "phone": "(714) 974-5906",
+  "dentist": "Dr. Beau McKenzie Soares",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
  },
  {
   "name": "Sea Summit Dentistry",
@@ -2985,7 +5337,62 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 877-3378",
   "dentist": "not found",
   "specialty": "General",
-  "email": "seasummitdentistry@gmail.com"
+  "email": "seasummitdentistry@gmail.com",
+ },
+ {
+  "name": "SeaGate Family Dental",
+  "address": "4900 Edinger Ave",
+  "city": "Huntington Beach",
+  "state": "CA",
+  "zip": "92649",
+  "phone": "(714) 846-4411",
+  "dentist": "Dr. Gilda C. Banta; Dr. Jayne McKay",
+  "specialty": "General",
+  "email": "info@seagatefamilydental.com",
+ },
+ {
+  "name": "Seal Beach Dental Implants & Periodontics",
+  "address": "2999 Westminster Ave Ste 108",
+  "city": "Seal Beach",
+  "state": "CA",
+  "zip": "90740",
+  "phone": "(562) 431-9739",
+  "dentist": "Dr. Bernard Gantes",
+  "specialty": "Periodontics / Implants",
+  "email": "",
+ },
+ {
+  "name": "Seal Beach Dental Implants and Periodontics",
+  "address": "2999 Westminster Blvd. #108",
+  "city": "Seal Beach",
+  "state": "CA",
+  "zip": "90740",
+  "phone": "(562) 431-9739",
+  "dentist": "Dr. Sheryar Aslam",
+  "specialty": "Periodontics / Implants",
+  "email": "",
+ },
+ {
+  "name": "Seal Beach Dentistry",
+  "address": "1900 St Andrews Dr",
+  "city": "Seal Beach",
+  "state": "CA",
+  "zip": "90740",
+  "phone": "(562) 430-1054",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Sean Yu DDS",
+  "address": "26700 Towne Centre Dr Ste 240",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 215-1177",
+  "dentist": "Sean Yu",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Seascape Cosmetic and Implant Dentistry - San Clemente",
@@ -2996,7 +5403,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 669-7553",
   "dentist": "Dr. H. Bronson Bassir",
   "specialty": "Cosmetic / Implants / General",
-  "email": "seascape.dentistry@gmail.com"
+  "email": "seascape.dentistry@gmail.com",
+ },
+ {
+  "name": "Selective Dentistry",
+  "address": "615 Goldenrod Ave",
+  "city": "Corona Del Mar",
+  "state": "CA",
+  "zip": "92625",
+  "phone": "(949) 467-0427",
+  "dentist": "Dr. George Saliba",
+  "specialty": "Periodontics",
+  "email": "drsaliba@selectivedentistry.com",
+ },
+ {
+  "name": "Sendero Dental Studio",
+  "address": "30901 Gateway Pl Ste F5",
+  "city": "Rancho Mission Viejo",
+  "state": "CA",
+  "zip": "92694",
+  "phone": "(949) 371-8533",
+  "dentist": "Dr. Jeffrey C. Barrera",
+  "specialty": "General / Implants",
+  "email": "Admin@senderodental.com",
  },
  {
   "name": "Serenity Dental OC",
@@ -3007,7 +5436,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 495-8885",
   "dentist": "Dr. Dina Ghobrial",
   "specialty": "General",
-  "email": "drghobrial@serenitydentaloc.com"
+  "email": "drghobrial@serenitydentaloc.com",
  },
  {
   "name": "Shahriar Rassoulian, DDS",
@@ -3018,7 +5447,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 600-7575",
   "dentist": "Dr. Shahriar Rassoulian",
   "specialty": "Endodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Shannon Hilgers Nissen Orthodontics",
@@ -3029,7 +5458,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 830-4101",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Shepherd Hart Periodontics",
+  "address": "12569 Newport Ave",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 544-2220",
+  "dentist": "Dr. Stephen Shepherd",
+  "specialty": "Periodontics",
+  "email": "",
  },
  {
   "name": "Shoreline Dental Studio",
@@ -3040,7 +5480,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 429-4007",
   "dentist": "",
   "specialty": "General / Implants",
-  "email": "mv@shorelinedentalstudio.com"
+  "email": "mv@shorelinedentalstudio.com",
  },
  {
   "name": "Shorouq Sahawneh",
@@ -3051,7 +5491,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 491-8441",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Smile Again Dental Center",
+  "address": "14501 Magnolia St",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 248-9883",
+  "dentist": "not found",
+  "specialty": "Prosthodontics / Implants",
+  "email": "",
  },
  {
   "name": "Smile Central Dental",
@@ -3062,7 +5513,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 379-3245",
   "dentist": "",
   "specialty": "Implants",
-  "email": "smilecentraldental@yahoo.com"
+  "email": "smilecentraldental@yahoo.com",
  },
  {
   "name": "Smile Craft Dental Group",
@@ -3073,7 +5524,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 916-0568",
   "dentist": "",
   "specialty": "General",
-  "email": "smile@smilecraftdentalgroup.com"
+  "email": "smile@smilecraftdentalgroup.com",
  },
  {
   "name": "Smile Design Dental Group",
@@ -3084,7 +5535,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 481-2000",
   "dentist": "Dr. Arash Asil, DDS",
   "specialty": "General / Cosmetic / Implants / Oral Surgery / Pediatric",
-  "email": "contact@smiledesigndentalgroup.com"
+  "email": "contact@smiledesigndentalgroup.com",
+ },
+ {
+  "name": "Smile Family Dental",
+  "address": "7757 Katella Ave",
+  "city": "Stanton",
+  "state": "CA",
+  "zip": "90680",
+  "phone": "(714) 209-7702",
+  "dentist": "Dorothy W. Chao DDS",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Smile Magic Dentistry",
+  "address": "505 S Villa Real Dr Ste 101-B",
+  "city": "Anaheim Hills",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 974-4332",
+  "dentist": "Raihan Nazir",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Smiles All Day Orthodontics",
@@ -3095,7 +5568,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 589-7820",
   "dentist": "",
   "specialty": "Orthodontics / Pediatric / Cosmetic",
-  "email": "info@smilesallday.com"
+  "email": "info@smilesallday.com",
+ },
+ {
+  "name": "Smooth Dental and Orthodontics",
+  "address": "1521 W Whittier Blvd",
+  "city": "La Habra",
+  "state": "CA",
+  "zip": "90631",
+  "phone": "(562) 694-4800",
+  "dentist": "Elizabeth Tran DDS; Jacqueline Tran DDS",
+  "specialty": "General / Orthodontics",
+  "email": "smoothdentalgroup@gmail.com",
+ },
+ {
+  "name": "So Cal Prosthodontics",
+  "address": "9525 Garfield Ave",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(714) 968-0308",
+  "dentist": "Dr. Robert Mokbel",
+  "specialty": "Prosthodontics / Implants",
+  "email": "",
+ },
+ {
+  "name": "SoCal Oral and Maxillofacial Surgery",
+  "address": "13522 Newport Ave Ste. 109",
+  "city": "Tustin",
+  "state": "CA",
+  "zip": "92780",
+  "phone": "(714) 730-6767",
+  "dentist": "Dr. Craig C. Thiede",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
  },
  {
   "name": "SoCal PerioImplants",
@@ -3106,7 +5612,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 830-1322",
   "dentist": "Dr. Kian Kar",
   "specialty": "Periodontics / Implants",
-  "email": "info@drcaplanis.com"
+  "email": "info@drcaplanis.com",
  },
  {
   "name": "SoCal Prime Dentistry",
@@ -3117,7 +5623,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 713-1606",
   "dentist": "",
   "specialty": "General / Cosmetic",
-  "email": ""
+  "email": "",
  },
  {
   "name": "SoCal Smiles Dentistry",
@@ -3128,7 +5634,51 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 766-0006",
   "dentist": "",
   "specialty": "General / Cosmetic",
-  "email": "info@socalsmilesrsm.com"
+  "email": "info@socalsmilesrsm.com",
+ },
+ {
+  "name": "SOCO Pediatric Dentistry & Orthodontics",
+  "address": "30492 Gateway Pl #220",
+  "city": "Rancho Mission Viejo",
+  "state": "CA",
+  "zip": "92694",
+  "phone": "(949) 767-3925",
+  "dentist": "Dr. Ashley Kisling",
+  "specialty": "Pediatric / Orthodontics",
+  "email": "ADMIN@SOCOPDO.COM",
+ },
+ {
+  "name": "Son Dental Group",
+  "address": "2246 Rosecrans Ave",
+  "city": "Fullerton",
+  "state": "CA",
+  "zip": "92833",
+  "phone": "(714) 870-4111",
+  "dentist": "Dr. Seung Cheon Son",
+  "specialty": "Prosthodontics / General / Implants",
+  "email": "",
+ },
+ {
+  "name": "South Coast Dental Center",
+  "address": "3500 S Bristol St #101",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92704",
+  "phone": "(714) 556-1717",
+  "dentist": "Andre Halabi",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "South Coast Dental Studio",
+  "address": "2740 S Bristol St #206",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92704",
+  "phone": "(714) 979-7277",
+  "dentist": "Hamid Zehtab",
+  "specialty": "General / Cosmetic",
+  "email": "",
  },
  {
   "name": "South Coast Dentistry",
@@ -3139,7 +5689,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 360-1021",
   "dentist": "Dr. Pouria Maleki",
   "specialty": "General",
-  "email": "info.southcoastdentistry@gmail.com"
+  "email": "info.southcoastdentistry@gmail.com",
+ },
+ {
+  "name": "South Coast Smiles Dentistry",
+  "address": "3901 S Bristol St",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92704",
+  "phone": "(657) 210-5832",
+  "dentist": "Martha Atalla; Maggie Nassif",
+  "specialty": "General",
+  "email": "southcoastsmilesdentistry@smilegeneration.com",
  },
  {
   "name": "South OC Pediatric Dentistry & Orthodontics",
@@ -3150,7 +5711,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 581-5800",
   "dentist": "Dr. John Delorme",
   "specialty": "Pediatric / Orthodontics",
-  "email": ""
+  "email": "",
  },
  {
   "name": "South Ocean Dental",
@@ -3161,7 +5722,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 445-6644",
   "dentist": "",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "South Orange County Oral & Maxillofacial Surgery",
@@ -3172,7 +5733,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 202-4420",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Spath Dentistry",
+  "address": "2121 East Coast Hwy #290",
+  "city": "Corona Del Mar",
+  "state": "CA",
+  "zip": "92625",
+  "phone": "(949) 612-2356",
+  "dentist": "Dr. Andrew Spath",
+  "specialty": "General / Cosmetic",
+  "email": "info@andrewspathdds.com",
+ },
+ {
+  "name": "Stanton Dental Care",
+  "address": "7025 Katella Ave",
+  "city": "Stanton",
+  "state": "CA",
+  "zip": "90680",
+  "phone": "(714) 229-1234",
+  "dentist": "Jeffrey Chu DDS",
+  "specialty": "General / Cosmetic",
+  "email": "",
+ },
+ {
+  "name": "Stanton Smiles Dentistry",
+  "address": "12919 Beach Blvd",
+  "city": "Stanton",
+  "state": "CA",
+  "zip": "90680",
+  "phone": "(714) 771-2982",
+  "dentist": "Marcos N. Magar DDS",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Steven Margulies Inc (Monarch Beach Dentist)",
@@ -3183,7 +5777,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 240-7547",
   "dentist": "Dr. Steven Margulies",
   "specialty": "General / Implants",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Stunning Smiles of Lake Forest",
@@ -3194,7 +5788,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 900-1740",
   "dentist": "Dr. Elmira Elahi",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Summit Smiles",
+  "address": "305 E La Habra Blvd",
+  "city": "La Habra",
+  "state": "CA",
+  "zip": "90631",
+  "phone": "(562) 262-8380",
+  "dentist": "Amit Shah DDS; Manali Shah DDS",
+  "specialty": "General / Cosmetic",
+  "email": "contact@summit-smile.com",
  },
  {
   "name": "Surf City Oral and Maxillofacial Surgery",
@@ -3205,7 +5810,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 581-9293",
   "dentist": "",
   "specialty": "Oral Surgery",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Suzin Um",
@@ -3216,7 +5821,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 203-3177",
   "dentist": "",
   "specialty": "Oral Surgery / Implants",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Sycamore Dental",
+  "address": "6850 Lincoln Ave",
+  "city": "Buena Park",
+  "state": "CA",
+  "zip": "90620",
+  "phone": "(714) 995-6000",
+  "dentist": "Martin Cho DDS",
+  "specialty": "Periodontics",
+  "email": "ccuba@yahoo.com",
  },
  {
   "name": "Taitz Orly DDS",
@@ -3227,7 +5843,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 766-7687",
   "dentist": "Dr. Taitz Orly",
   "specialty": "General",
-  "email": "orly.taitz@hushmail.com"
+  "email": "orly.taitz@hushmail.com",
  },
  {
   "name": "Talega Dental Group",
@@ -3238,7 +5854,84 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 369-8300",
   "dentist": "not found",
   "specialty": "General",
-  "email": "talegadental@yahoo.com"
+  "email": "talegadental@yahoo.com",
+ },
+ {
+  "name": "Tan Nghiem",
+  "address": "12132 Brookhurst St",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92840",
+  "phone": "(714) 638-7111",
+  "dentist": "Dr. Kenneth Cong Nguyen; Celina Pyune",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Taylor Pham Dental",
+  "address": "15310 Goldenwest St",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 893-2411",
+  "dentist": "not found",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "TCH Dental Care",
+  "address": "8227 Bolsa Ave",
+  "city": "Midway City",
+  "state": "CA",
+  "zip": "92655",
+  "phone": "(714) 895-5568",
+  "dentist": "Tan C. Huynh DDS",
+  "specialty": "General",
+  "email": "TCHDENTALCARE@YAHOO.COM",
+ },
+ {
+  "name": "The Hills Orthodontics of Anaheim",
+  "address": "5753 E Santa Ana Canyon Rd Ste K",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92807",
+  "phone": "(714) 998-4700",
+  "dentist": "",
+  "specialty": "Orthodontics",
+  "email": "",
+ },
+ {
+  "name": "The Loft Dental Studio",
+  "address": "1007 W La Palma Ave, Suite 5",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92801",
+  "phone": "(714) 776-7132",
+  "dentist": "Dr. Chanook David Ahn; Dr. Elaine Lu",
+  "specialty": "Periodontics / Prosthodontics / Implants",
+  "email": "",
+ },
+ {
+  "name": "The Smile Lounge",
+  "address": "3851 Katella Ave Suite 125",
+  "city": "Los Alamitos",
+  "state": "CA",
+  "zip": "90720",
+  "phone": "(562) 286-2676",
+  "dentist": "Dr. Kurt Tran",
+  "specialty": "General / Implants / Oral Surgery",
+  "email": "dr.tran@thesmilelounge-la.com",
+ },
+ {
+  "name": "theSimpleTooth",
+  "address": "26700 Towne Centre Dr #290",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 990-3222",
+  "dentist": "Vu Le",
+  "specialty": "General / Cosmetic",
+  "email": "info@simpletooth.com",
  },
  {
   "name": "Thomas D. Lund, DDS",
@@ -3249,7 +5942,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 495-1610",
   "dentist": "Dr. Thomas D. Lund",
   "specialty": "General",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Thompson Ronald W DDS",
@@ -3260,7 +5953,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(714) 842-5593",
   "dentist": "Dr. Thompson Ronald W",
   "specialty": "General",
-  "email": "info@familydentistryhb.com"
+  "email": "info@familydentistryhb.com",
  },
  {
   "name": "Timothy T. Bui",
@@ -3271,7 +5964,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 675-7750",
   "dentist": "",
   "specialty": "Implants / Cosmetic",
-  "email": "drtimothybui@yahoo.com"
+  "email": "drtimothybui@yahoo.com",
+ },
+ {
+  "name": "Toca Dental",
+  "address": "9532 Chapman Ave",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92841",
+  "phone": "(714) 539-8994",
+  "dentist": "Dr. Alain Toca; Dr. Kent J. Toca",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Tony H Hsu Inc",
@@ -3282,7 +5986,84 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 364-3602",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Torres Family Dental",
+  "address": "2723 N Bristol St Suite D7",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92706",
+  "phone": "(714) 569-0021",
+  "dentist": "Martha Torres",
+  "specialty": "General / Cosmetic",
+  "email": "torresfamilydental@gmail.com",
+ },
+ {
+  "name": "Town Square Family Dentistry",
+  "address": "12752 Garden Grove Blvd Ste 200",
+  "city": "Garden Grove",
+  "state": "CA",
+  "zip": "92843",
+  "phone": "(714) 636-2595",
+  "dentist": "Dr. James Shon",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Towne Centre Dental Group",
+  "address": "45 Auto Center Dr Ste 110",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 588-5906",
+  "dentist": "Sumeet Pandhoh; Sonam Patel; Justin Lai",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Treehouse Pediatric Dentistry",
+  "address": "26700 Towne Centre Dr #270",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 668-0686",
+  "dentist": "Vicki Lau",
+  "specialty": "Pediatric",
+  "email": "",
+ },
+ {
+  "name": "TruDental",
+  "address": "4917 Lincoln Ave",
+  "city": "Cypress",
+  "state": "CA",
+  "zip": "90630",
+  "phone": "(714) 947-0777",
+  "dentist": "Dr. Kang",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Tuan M Hoang DDS MD",
+  "address": "16045 Brookhurst St",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(657) 900-2208",
+  "dentist": "Dr. Tuan M. Hoang",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
+ },
+ {
+  "name": "Tustin Avenue Dental Team",
+  "address": "1100 N Tustin Ave Ste C",
+  "city": "Santa Ana",
+  "state": "CA",
+  "zip": "92705",
+  "phone": "(714) 543-9762",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
  },
  {
   "name": "Tyler Davis Dental Corporation",
@@ -3293,7 +6074,40 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 867-3636",
   "dentist": "Dr. Tyler Davis",
   "specialty": "Endodontics",
-  "email": "info@riviendo.com"
+  "email": "info@riviendo.com",
+ },
+ {
+  "name": "U Smile Dental",
+  "address": "2364 W Lincoln Ave",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92801",
+  "phone": "(714) 772-2698",
+  "dentist": "Dr. Lauren Gleason",
+  "specialty": "General",
+  "email": "usmileanaheim@gmail.com",
+ },
+ {
+  "name": "Union Dental Group Cypress",
+  "address": "5641 Lincoln Ave",
+  "city": "Cypress",
+  "state": "CA",
+  "zip": "90630",
+  "phone": "(714) 723-0021",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Unique Dental",
+  "address": "1165 W Central Ave",
+  "city": "Brea",
+  "state": "CA",
+  "zip": "92821",
+  "phone": "(562) 266-1901",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "V Tech Dental Studio Inc.",
@@ -3304,7 +6118,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 916-3068",
   "dentist": "",
   "specialty": "Implants",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "Victor R. Camones",
+  "address": "745 N Brea Blvd",
+  "city": "Brea",
+  "state": "CA",
+  "zip": "92821",
+  "phone": "(714) 990-0126",
+  "dentist": "Dr. Victor R. Camones",
+  "specialty": "Prosthodontics / General",
+  "email": "",
  },
  {
   "name": "Vida Dentistry",
@@ -3315,7 +6140,29 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 209-8889",
   "dentist": "",
   "specialty": "Cosmetic",
-  "email": "care@vidadentistry.com"
+  "email": "care@vidadentistry.com",
+ },
+ {
+  "name": "Villa Park Dental Care",
+  "address": "17871 Santiago Blvd #228",
+  "city": "Villa Park",
+  "state": "CA",
+  "zip": "92861",
+  "phone": "(714) 637-9270",
+  "dentist": "",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Villa Park Pediatric Dentistry",
+  "address": "1467 N Wanda Rd Ste 195",
+  "city": "Villa Park",
+  "state": "CA",
+  "zip": "92867",
+  "phone": "(714) 978-4274",
+  "dentist": "Dr. Butler; Dr. Irene",
+  "specialty": "Pediatric",
+  "email": "info@vppediatricdentist.com",
  },
  {
   "name": "Vivid Dental Group - Dana Point",
@@ -3326,7 +6173,73 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 799-1967",
   "dentist": "not found",
   "specialty": "General",
-  "email": "info@vividdentalgroup.com"
+  "email": "info@vividdentalgroup.com",
+ },
+ {
+  "name": "VP Smiles Orthodontics",
+  "address": "17781 Santiago Blvd",
+  "city": "Villa Park",
+  "state": "CA",
+  "zip": "92861",
+  "phone": "(714) 974-9000",
+  "dentist": "",
+  "specialty": "Orthodontics",
+  "email": "",
+ },
+ {
+  "name": "Warner Dental Group",
+  "address": "10810 Warner Ave #1",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(714) 965-1093",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Wave Surgical",
+  "address": "11100 Warner Ave Ste 370",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "zip": "92708",
+  "phone": "(714) 540-1191",
+  "dentist": "Dr. Hamid Cyrus Hajarian",
+  "specialty": "Oral Surgery",
+  "email": "",
+ },
+ {
+  "name": "West Coast Dental of Buena Park",
+  "address": "8381 La Palma Ave Suite A-B",
+  "city": "Buena Park",
+  "state": "CA",
+  "zip": "90620",
+  "phone": "(714) 228-9990",
+  "dentist": "",
+  "specialty": "General / Orthodontics",
+  "email": "wcdcustomerservice@westcoastdental.com",
+ },
+ {
+  "name": "Westminster Family Dentistry",
+  "address": "7689 Westminster Blvd.",
+  "city": "Westminster",
+  "state": "CA",
+  "zip": "92683",
+  "phone": "(714) 893-1356",
+  "dentist": "Dr. Kaweh Farahbod",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Westport Dental",
+  "address": "420 S State College Blvd",
+  "city": "Anaheim",
+  "state": "CA",
+  "zip": "92806",
+  "phone": "(714) 772-0770",
+  "dentist": "Dr. Mistry",
+  "specialty": "General / Implants",
+  "email": "",
  },
  {
   "name": "Willow Pediatric Dentistry",
@@ -3337,7 +6250,18 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 966-0669",
   "dentist": "",
   "specialty": "Pediatric",
-  "email": "info@willowoc.com"
+  "email": "info@willowoc.com",
+ },
+ {
+  "name": "Wilson & Tran, DDS - Orange Oral & Maxillofacial Surgery",
+  "address": "436 S Glassell St",
+  "city": "Orange",
+  "state": "CA",
+  "zip": "92866",
+  "phone": "(714) 998-7450",
+  "dentist": "Dr. Lisa Tran; Dr. Monty Wilson",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
  },
  {
   "name": "Wright Perio & Implants (San Clemente Periodontics & Implants)",
@@ -3348,7 +6272,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 361-4867",
   "dentist": "Dr. Raymond L. Wright Jr.",
   "specialty": "Periodontics / Implants",
-  "email": ""
+  "email": "",
  },
  {
   "name": "Yi Jason C DDS",
@@ -3359,7 +6283,51 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 552-3025",
   "dentist": "Dr. Yi Jason C",
   "specialty": "General",
-  "email": ""
+  "email": "",
+ },
+ {
+  "name": "YJ OMS Dental Implants & Oral Surgery",
+  "address": "601 E Yorba Linda Blvd Suite 9",
+  "city": "Placentia",
+  "state": "CA",
+  "zip": "92870",
+  "phone": "(714) 985-9690",
+  "dentist": "Dr. Young Jun; Dr. David Roe",
+  "specialty": "Oral Surgery / Implants",
+  "email": "info@yjoms.com",
+ },
+ {
+  "name": "Yorba Linda Dental Care",
+  "address": "20395 Yorba Linda Blvd",
+  "city": "Yorba Linda",
+  "state": "CA",
+  "zip": "92886",
+  "phone": "(714) 693-5555",
+  "dentist": "not found",
+  "specialty": "General",
+  "email": "",
+ },
+ {
+  "name": "Yorba Linda Dental Center",
+  "address": "21560 Yorba Linda Blvd",
+  "city": "Yorba Linda",
+  "state": "CA",
+  "zip": "92887",
+  "phone": "(714) 779-9888",
+  "dentist": "not found",
+  "specialty": "General / Implants",
+  "email": "",
+ },
+ {
+  "name": "Yorba Linda Oral & Maxillofacial Surgery",
+  "address": "17300 Yorba Linda Blvd Ste J",
+  "city": "Yorba Linda",
+  "state": "CA",
+  "zip": "92886",
+  "phone": "(714) 790-3885",
+  "dentist": "not found",
+  "specialty": "Oral Surgery / Implants",
+  "email": "",
  },
  {
   "name": "Zachary Orthodontics",
@@ -3370,6 +6338,17 @@ export const SEED_COMPANIES: SeedCompany[] = [
   "phone": "(949) 831-5500",
   "dentist": "",
   "specialty": "Orthodontics",
-  "email": "drzachary@zacharyorthodontics.com"
- }
+  "email": "drzachary@zacharyorthodontics.com",
+ },
+ {
+  "name": "Zand Orthodontics",
+  "address": "26730 Towne Centre Dr Ste 104",
+  "city": "Foothill Ranch",
+  "state": "CA",
+  "zip": "92610",
+  "phone": "(949) 273-8900",
+  "dentist": "",
+  "specialty": "Orthodontics",
+  "email": "",
+ },
 ];
