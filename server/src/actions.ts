@@ -1,7 +1,7 @@
 // Actions for the Cold Call Dialer.
 //
 // Data model: `companies` is Brian's cold-call list, seeded once from the
-// same 305 Dental Supply USA companies he imported into HubSpot (see
+// same 575 Dental Supply USA companies he imported into HubSpot (see
 // seed-companies.ts). `call_logs` records every logged call outcome.
 // HubSpot live sync is token-gated: until Brian pastes a private-app token
 // in the app, syncHubSpot reports `not_connected` honestly and the seeded
@@ -160,24 +160,85 @@ async function hubspotPushCompany(
   }
 }
 
+async function hubspotFindCompanyId(
+  token: string,
+  name: string,
+  phone: string,
+): Promise<string | null> {
+  // Fallback for a company logged before its first HubSpot sync set
+  // hubspot_id: find it in HubSpot by name, confirm by phone digits.
+  try {
+    const res = await fetch(
+      "https://api.hubapi.com/crm/v3/objects/companies/search",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          filterGroups: [
+            {
+              filters: [
+                {
+                  propertyName: "name",
+                  operator: "CONTAINS_TOKEN",
+                  value: name,
+                },
+              ],
+            },
+          ],
+          properties: ["name", "phone"],
+          limit: 10,
+        }),
+      },
+    );
+    if (!res.ok) {
+      console.error(
+        `[dialer] HubSpot company lookup failed: ${res.status} ${await res.text()}`,
+      );
+      return null;
+    }
+    const body = (await res.json()) as {
+      results?: Array<{
+        id: string;
+        properties?: Record<string, string | null>;
+      }>;
+    };
+    const results = body.results ?? [];
+    const byPhone = results.find(
+      (r) => digits(r.properties?.phone ?? "") === digits(phone),
+    );
+    return (byPhone ?? (results.length === 1 ? results[0] : undefined))?.id ?? null;
+  } catch (err) {
+    console.error("[dialer] HubSpot company lookup error:", err);
+    return null;
+  }
+}
+
 async function hubspotPushCallNote(
   token: string,
   hubspotCompanyId: string,
   outcome: string,
   note: string,
-): Promise<void> {
+): Promise<boolean> {
   try {
     const bodyText =
       `Cold call logged from the dialer — outcome: ${outcome}` +
       (note ? ` — ${note}` : "");
-    await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
+    const res = await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        properties: { hs_note_body: bodyText },
+        properties: {
+          hs_note_body: bodyText,
+          // Required by HubSpot's Notes API; without it the create is
+          // rejected and (previously) silently swallowed.
+          hs_timestamp: Date.now(),
+        },
         associations: [
           {
             to: { id: hubspotCompanyId },
@@ -191,8 +252,57 @@ async function hubspotPushCallNote(
         ],
       }),
     });
-  } catch {
+    if (!res.ok) {
+      console.error(
+        `[dialer] HubSpot note push failed: ${res.status} ${await res.text()}`,
+      );
+      return false;
+    }
+    return true;
+  } catch (err) {
     // Best-effort only; the local call log is the source of truth here.
+    console.error("[dialer] HubSpot note push error:", err);
+    return false;
+  }
+}
+
+// Resolve the HubSpot company id (stored, or looked up + stored), then
+// push the outcome note. Used by logCall and logEmail.
+async function hubspotPushOutcome(
+  ctx: Ctx,
+  token: string,
+  companyId: number,
+  outcome: string,
+  note: string,
+): Promise<void> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db
+    .select({
+      hubspotId: schema.companies.hubspotId,
+      name: schema.companies.name,
+      phone: schema.companies.phone,
+    })
+    .from(schema.companies)
+    .where(eq(schema.companies.id, companyId))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return;
+  let hsId = row.hubspotId;
+  if (!hsId) {
+    hsId = await hubspotFindCompanyId(token, row.name, row.phone);
+    if (hsId) {
+      await db
+        .update(schema.companies)
+        .set({ hubspotId: hsId })
+        .where(eq(schema.companies.id, companyId));
+    }
+  }
+  if (hsId) {
+    await hubspotPushCallNote(token, hsId, outcome, note);
+  } else {
+    console.error(
+      `[dialer] HubSpot note skipped: no HubSpot match for ${row.name}`,
+    );
   }
 }
 
@@ -209,7 +319,7 @@ async function getSetting(ctx: Ctx, key: string): Promise<string | null> {
 export const Actions = {
   importCompanies: defineAction({
     description:
-      "Seeds the dialer with Brian's 305 Dental Supply USA companies (the list already in his HubSpot) the first time it runs; a no-op after that.",
+      "Seeds the dialer with Brian's 575 Dental Supply USA companies (the list already in his HubSpot) the first time it runs; a no-op after that.",
     request: z.object({}),
     response: z.object({ inserted: z.number(), total: z.number() }),
     async handler(ctx) {
@@ -362,15 +472,13 @@ export const Actions = {
       // outcome on the company in HubSpot right away.
       const token = await getSetting(ctx, "hubspot_token");
       if (token) {
-        const rows = await db
-          .select({ hubspotId: schema.companies.hubspotId })
-          .from(schema.companies)
-          .where(eq(schema.companies.id, args.companyId))
-          .limit(1);
-        const hsId = rows[0]?.hubspotId;
-        if (hsId) {
-          await hubspotPushCallNote(token, hsId, args.outcome, args.note);
-        }
+        await hubspotPushOutcome(
+          ctx,
+          token,
+          args.companyId,
+          args.outcome,
+          args.note,
+        );
       }
       ctx.invalidateQueries();
       return { ok: true as const };
@@ -395,15 +503,13 @@ export const Actions = {
       // Best-effort HubSpot note, same as calls, when connected in-app.
       const token = await getSetting(ctx, "hubspot_token");
       if (token) {
-        const rows = await db
-          .select({ hubspotId: schema.companies.hubspotId })
-          .from(schema.companies)
-          .where(eq(schema.companies.id, args.companyId))
-          .limit(1);
-        const hsId = rows[0]?.hubspotId;
-        if (hsId) {
-          await hubspotPushCallNote(token, hsId, "emailed via Gmail", args.subject);
-        }
+        await hubspotPushOutcome(
+          ctx,
+          token,
+          args.companyId,
+          "emailed via Gmail",
+          args.subject,
+        );
       }
       ctx.invalidateQueries();
       return { ok: true as const };
