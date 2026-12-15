@@ -910,8 +910,11 @@ export function App() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const reminderCompanyIds = new Set((dialer.data?.reminders ?? []).map((r) => r.companyId));
     return queue.filter((c) => {
-      if (statusFilter !== "all" && c.status !== statusFilter) return false;
+      if (statusFilter === "callback") {
+        if (c.status !== "callback" && !reminderCompanyIds.has(c.id)) return false;
+      } else if (statusFilter !== "all" && c.status !== statusFilter) return false;
       if (city !== "all" && c.city !== city) return false;
       if (
         q &&
@@ -922,7 +925,7 @@ export function App() {
         return false;
       return true;
     });
-  }, [queue, search, city, statusFilter]);
+  }, [queue, search, city, statusFilter, dialer.data?.reminders]);
 
   const visibleList = showAll ? filtered : filtered.slice(0, 60);
   const stats = dialer.data?.stats;
@@ -1164,10 +1167,10 @@ export function App() {
               </div>
               <div>
                 <dt className="text-[11px] font-sans font-medium text-[var(--dim)]">
-                  Callbacks
+                  <a href="#reminders-panel" className="underline-offset-2 hover:underline">Callbacks</a>
                 </dt>
                 <dd className="text-base font-bold leading-tight">
-                  {stats.callbacks}
+                  <a href="#reminders-panel">{stats.callbacks}</a>
                 </dd>
               </div>
               <div>
@@ -1715,10 +1718,6 @@ export function App() {
                   {reminders.length === 0 ? "None set" : dueReminders.length ? `${dueReminders.length} DUE NOW` : `${reminders.length} upcoming`}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-[var(--dim)]">
-                This list changes each day: <strong>Today</strong> shows only today's callbacks, tomorrow and later days sit under their own day below, and unfinished overdue ones stay in their own section so they aren't lost. Set one when you log a call as <strong>Call back later</strong> or <strong>Interested</strong> — pick a time and who to ask for.
-                While this dialer is open you'll get a red banner here (and a browser alert if you allow it) at the due time. If the dialer is closed, no phone push — Muse can also remind you in chat.
-              </p>
               {notifPerm === "default" && (
                 <button type="button" className="mt-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold"
                   onClick={() => { void Notification.requestPermission().then((perm) => setNotifPerm(perm)); }}>
@@ -1785,6 +1784,11 @@ export function App() {
                   ))}
                 </div>
               )}
+              <p className="mt-1 text-sm text-[var(--dim)]">
+                This list changes each day: <strong>Today</strong> shows only today's callbacks, tomorrow and later days sit under their own day below, and unfinished overdue ones stay in their own section so they aren't lost. Set one when you log a call as <strong>Call back later</strong> or <strong>Interested</strong> — pick a time and who to ask for.
+                While this dialer is open you'll get a red banner here (and a browser alert if you allow it) at the due time. If the dialer is closed, no phone push — Muse can also remind you in chat.
+              </p>
+
             </section>
 
             {/* ---------- Up next / call screen ---------- */}

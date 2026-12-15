@@ -851,7 +851,7 @@ export const Actions = {
           total: rows.length,
           remaining: rows.filter((r) => r.status === "new").length,
           calledToday,
-          callbacks: rows.filter((r) => r.status === "callback").length,
+          callbacks: reminderRows.length,
           interested: rows.filter((r) => r.status === "interested").length,
           emailedToday,
           withEmail: rows.filter((r) => r.email.trim().length > 3).length,
