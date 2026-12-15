@@ -246,9 +246,17 @@ async function hubspotPushCallNote(
   note: string,
 ): Promise<boolean> {
   try {
+    // Structured tags let a fresh dialer database (Northflank redeploy
+    // wipes it, no volume) rebuild called/interested/callback status and
+    // reminders from HubSpot notes on sync, so already-called prospects
+    // never come back as to-call. The service key has no schema scope,
+    // so custom dialer_* properties cannot be created; notes are the
+    // durable store.
+    const status = (OUTCOME_TO_STATUS as Record<string, string>)[outcome];
     const bodyText =
       `Cold call logged from the dialer — outcome: ${outcome}` +
-      (note ? ` — ${note}` : "");
+      (note ? ` — ${note}` : "") +
+      (status ? ` [dialer-status:${status}]` : "");
     const res = await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
       method: "POST",
       headers: {
@@ -327,6 +335,127 @@ async function hubspotPushOutcome(
       `[dialer] HubSpot note skipped: no HubSpot match for ${row.name}`,
     );
   }
+}
+
+
+// Push a reminder state change to HubSpot as a structured note so it
+// survives a dialer redeploy. Best-effort.
+async function hubspotPushReminderState(
+  ctx: Ctx, companyId: number, tag: string, human: string,
+): Promise<void> {
+  const token = await getSetting(ctx, "hubspot_token");
+  if (!token) return;
+  await hubspotPushOutcome(ctx, token, companyId, "callback reminder", `${human} ${tag}`);
+}
+
+// On sync, rebuild dialer state from HubSpot notes: latest dialer outcome
+// per company sets status + restores a call log; latest callback tag
+// (unless a later done tag) recreates the reminder. This is what stops
+// already-called prospects returning to the to-call queue after an update.
+async function hubspotRestoreFromNotes(
+  ctx: Ctx, token: string,
+): Promise<{ statuses: number; reminders: number }> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.companies);
+  const withHs = rows.filter((r) => r.hubspotId);
+  const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  let statuses = 0, remindersMade = 0;
+  // Batch associations companies -> notes, 100 at a time.
+  const noteIdsByCompany = new Map<string, string[]>();
+  for (let i = 0; i < withHs.length; i += 100) {
+    const chunk = withHs.slice(i, i + 100);
+    try {
+      const res = await fetch("https://api.hubapi.com/crm/v4/associations/companies/notes/batch/read", {
+        method: "POST", headers,
+        body: JSON.stringify({ inputs: chunk.map((c) => ({ id: c.hubspotId })) }),
+      });
+      if (!res.ok) { console.error(`[dialer] notes assoc batch failed ${res.status}`); continue; }
+      const body = (await res.json()) as { results?: Array<{ from?: { id: string }; to?: Array<{ toObjectId: number | string }> }> };
+      for (const r of body.results ?? []) {
+        if (r.from?.id && r.to?.length) noteIdsByCompany.set(String(r.from.id), r.to.map((t) => String(t.toObjectId)));
+      }
+    } catch (err) { console.error("[dialer] notes assoc error", err); }
+  }
+  const allNoteIds = [...new Set([...noteIdsByCompany.values()].flat())];
+  if (allNoteIds.length === 0) return { statuses, reminders: remindersMade };
+  const notesById = new Map<string, { body: string; ts: number }>();
+  for (let i = 0; i < allNoteIds.length; i += 100) {
+    const chunk = allNoteIds.slice(i, i + 100);
+    try {
+      const res = await fetch("https://api.hubapi.com/crm/v3/objects/notes/batch/read", {
+        method: "POST", headers,
+        body: JSON.stringify({ properties: ["hs_note_body", "hs_timestamp"], inputs: chunk.map((id) => ({ id })) }),
+      });
+      if (!res.ok) { console.error(`[dialer] notes batch read failed ${res.status}`); continue; }
+      const body = (await res.json()) as { results?: Array<{ id: string; properties?: Record<string, string | null> }> };
+      for (const n of body.results ?? []) {
+        notesById.set(String(n.id), {
+          body: n.properties?.hs_note_body ?? "",
+          ts: n.properties?.hs_timestamp ? new Date(n.properties.hs_timestamp).getTime() : 0,
+        });
+      }
+    } catch (err) { console.error("[dialer] notes read error", err); }
+  }
+  const existingLogs = await db.select().from(schema.callLogs);
+  const existingReminders = await db.select().from(schema.reminders).where(isNull(schema.reminders.doneAt));
+  for (const company of withHs) {
+    const ids = noteIdsByCompany.get(company.hubspotId as string) ?? [];
+    const notes = ids.map((id) => notesById.get(id)).filter(Boolean)
+      .sort((a, b) => (a!.ts - b!.ts)) as { body: string; ts: number }[];
+    const dialerNotes = notes.filter((n) => /Cold call logged from the dialer|dialer-status:|dialer-callback:|dialer-reminder-done/.test(n.body));
+    if (dialerNotes.length === 0) continue;
+    // Latest outcome/status
+    let latestStatus: string | null = null, latestOutcome: string | null = null, latestTs = 0, latestNote = "";
+    let callbackAt: string | null = null, callbackContact = "", callbackNote = "", callbackTs = 0, doneTs = 0;
+    for (const n of dialerNotes) {
+      const outcomeMatch = n.body.match(/outcome:\s*([a-z_]+)/);
+      const statusMatch = n.body.match(/\[dialer-status:([a-z_]+)\]/);
+      if (outcomeMatch && OUTCOME_TO_STATUS[outcomeMatch[1] as keyof typeof OUTCOME_TO_STATUS]) {
+        latestOutcome = outcomeMatch[1] ?? null; latestStatus = statusMatch?.[1] ?? OUTCOME_TO_STATUS[latestOutcome as keyof typeof OUTCOME_TO_STATUS];
+        latestTs = n.ts; latestNote = n.body;
+      }
+      const cb = n.body.match(/\[dialer-callback:([^\]]+)\]/);
+      if (cb) {
+        callbackAt = cb[1] ?? null; callbackTs = n.ts;
+        callbackContact = n.body.match(/\[dialer-contact:([^\]]+)\]/)?.[1] ?? "";
+        callbackNote = n.body.replace(/\[dialer-[^\]]+\]/g, "").trim();
+      }
+      if (/dialer-reminder-done/.test(n.body)) doneTs = Math.max(doneTs, n.ts);
+    }
+    if (latestStatus && latestOutcome) {
+      const isNewer = !company.lastCalledAt || latestTs >= company.lastCalledAt;
+      if (company.status === "new" || isNewer) {
+        await db.update(schema.companies).set({
+          status: latestStatus as typeof company.status,
+          lastCalledAt: Math.max(company.lastCalledAt ?? 0, latestTs) || null,
+        }).where(eq(schema.companies.id, company.id));
+        statuses++;
+      }
+      const hasLog = existingLogs.some((l) => l.companyId === company.id && Math.abs(l.createdAt - latestTs) < 5 * 60000);
+      if (!hasLog && latestTs > 0) {
+        const cleanNote = latestNote
+          .replace(/^Cold call logged from the dialer — outcome: [a-z_]+ —?\s*/, "")
+          .replace(/\[dialer-[^\]]+\]/g, "").trim();
+        await db.insert(schema.callLogs).values({
+          companyId: company.id,
+          outcome: latestOutcome as (typeof schema.callLogs.$inferInsert)["outcome"],
+          note: cleanNote.slice(0, 500), createdAt: latestTs,
+        });
+      }
+    }
+    if (callbackAt && callbackTs > doneTs) {
+      const dueMs = new Date(callbackAt).getTime();
+      const exists = existingReminders.some((r) => r.companyId === company.id && Math.abs(r.dueAt - dueMs) < 60000);
+      if (!exists && !isNaN(dueMs)) {
+        await db.insert(schema.reminders).values({
+          companyId: company.id, dueAt: dueMs, contact: callbackContact,
+          note: callbackNote.slice(0, 500), createdAt: Date.now(),
+        });
+        remindersMade++;
+      }
+    }
+  }
+  return { statuses, reminders: remindersMade };
 }
 
 async function getSetting(ctx: Ctx, key: string): Promise<string | null> {
@@ -527,7 +656,7 @@ export const Actions = {
           token,
           args.companyId,
           args.outcome,
-          args.note + (args.reminderDueAt ? ` Callback reminder set for ${new Date(args.reminderDueAt).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })} PT${args.reminderContact ? ` — ask for ${args.reminderContact}` : ""}.` : ""),
+          args.note + (args.reminderDueAt ? ` Callback reminder set for ${new Date(args.reminderDueAt).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })} PT${args.reminderContact ? ` — ask for ${args.reminderContact}` : ""}. [dialer-callback:${args.reminderDueAt}]${args.reminderContact ? ` [dialer-contact:${args.reminderContact}]` : ""}` : ""),
         );
       }
       ctx.invalidateQueries();
@@ -550,6 +679,9 @@ export const Actions = {
         companyId: args.companyId, dueAt: new Date(args.dueAt).getTime(),
         contact: args.contact, note: args.note, createdAt: Date.now(),
       }).returning({ id: schema.reminders.id });
+      await hubspotPushReminderState(ctx, args.companyId,
+        `[dialer-callback:${args.dueAt}]${args.contact ? ` [dialer-contact:${args.contact}]` : ""}`,
+        `Callback reminder set${args.note ? ` — ${args.note}` : ""}.`);
       ctx.invalidateQueries();
       return { id: r[0]!.id };
     },
@@ -566,11 +698,17 @@ export const Actions = {
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
+      const before = (await db.select().from(schema.reminders).where(eq(schema.reminders.id, args.id)).limit(1))[0];
       await db.update(schema.reminders).set({
         ...(args.dueAt ? { dueAt: new Date(args.dueAt).getTime() } : {}),
         ...(args.contact !== undefined ? { contact: args.contact } : {}),
         ...(args.note !== undefined ? { note: args.note } : {}),
       }).where(eq(schema.reminders.id, args.id));
+      if (before && args.dueAt) {
+        await hubspotPushReminderState(ctx, before.companyId,
+          `[dialer-callback:${args.dueAt}]${(args.contact ?? before.contact) ? ` [dialer-contact:${args.contact ?? before.contact}]` : ""}`,
+          `Callback reminder moved${(args.note ?? before.note) ? ` — ${args.note ?? before.note}` : ""}.`);
+      }
       ctx.invalidateQueries();
       return { ok: true as const };
     },
@@ -582,8 +720,10 @@ export const Actions = {
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
+      const before = (await db.select().from(schema.reminders).where(eq(schema.reminders.id, args.id)).limit(1))[0];
       await db.update(schema.reminders).set({ doneAt: Date.now() })
         .where(eq(schema.reminders.id, args.id));
+      if (before) await hubspotPushReminderState(ctx, before.companyId, "[dialer-reminder-done]", "Callback reminder done.");
       ctx.invalidateQueries();
       return { ok: true as const };
     },
@@ -595,7 +735,9 @@ export const Actions = {
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
+      const before = (await db.select().from(schema.reminders).where(eq(schema.reminders.id, args.id)).limit(1))[0];
       await db.delete(schema.reminders).where(eq(schema.reminders.id, args.id));
+      if (before) await hubspotPushReminderState(ctx, before.companyId, "[dialer-reminder-done]", "Callback reminder deleted.");
       ctx.invalidateQueries();
       return { ok: true as const };
     },
@@ -1131,6 +1273,7 @@ export const Actions = {
           if (!after) break;
         }
 
+        const restored = await hubspotRestoreFromNotes(ctx, token);
         const stamp = new Date().toISOString();
         await db
           .insert(schema.settings)
@@ -1142,7 +1285,7 @@ export const Actions = {
         ctx.invalidateQueries();
         return {
           status: "ok" as const,
-          message: `Synced ${upserted} companies from HubSpot.`,
+          message: `Synced ${upserted} companies from HubSpot. Restored called status for ${restored.statuses} companies and ${restored.reminders} callback reminders from HubSpot notes — already-called prospects stay out of the to-call queue.`,
           upserted,
         };
       } catch (err) {
