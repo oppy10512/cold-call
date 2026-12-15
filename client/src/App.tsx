@@ -798,6 +798,16 @@ export function App() {
     onError: (e) => setSyncMessage(e instanceof Error ? e.message : String(e)),
   });
 
+  const [testMessage, setTestMessage] = useState("");
+  const testSyncMut = useMutation({
+    mutationFn: async () => await api.testHubSpotSync({}),
+    onSuccess: (data) => setTestMessage(data.message),
+    onError: (e) =>
+      setTestMessage(
+        `FAIL — ${e instanceof Error ? e.message : String(e)}`,
+      ),
+  });
+
   const tokenMut = useMutation({
     mutationFn: async () => await api.saveHubSpotToken({ token: token.trim() }),
     onSuccess: () => {
@@ -1116,7 +1126,7 @@ export function App() {
             />
             <p className="mt-3 font-semibold">Your company list is empty.</p>
             <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--dim)]">
-              Load the 305 Dental Supply USA companies from your HubSpot list
+              Load the 575 Dental Supply USA companies from your HubSpot list
               to start calling.
             </p>
             <button
@@ -1180,6 +1190,24 @@ export function App() {
                       ? "Syncing with HubSpot…"
                       : "Sync HubSpot now"}
                   </button>
+                  <button
+                    type="button"
+                    disabled={testSyncMut.isPending}
+                    onClick={() => testSyncMut.mutate()}
+                    className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-[var(--accent)] bg-[var(--surface)] px-4 py-3 text-base font-extrabold disabled:opacity-50"
+                  >
+                    {testSyncMut.isPending
+                      ? "Testing HubSpot sync…"
+                      : "Test HubSpot sync"}
+                  </button>
+                  {testMessage && (
+                    <p
+                      className="mt-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3 text-sm font-semibold leading-relaxed"
+                      aria-live="polite"
+                    >
+                      {testMessage}
+                    </p>
+                  )}
                   <button
                     type="button"
                     disabled={disconnectMut.isPending}

@@ -76,6 +76,14 @@ const syncResponse = z.object({
   upserted: z.number(),
 });
 
+const testSyncResponse = z.object({
+  status: z.enum(["ok", "not_connected", "error"]),
+  message: z.string(),
+  companiesInHubSpot: z.number().nullable(),
+  noteTest: z.enum(["passed", "failed", "skipped"]),
+  lastSyncedAt: z.string().nullable(),
+});
+
 // Outcome -> company status after logging a call with that outcome.
 const OUTCOME_TO_STATUS: Record<
   z.infer<typeof outcomeEnum>,
@@ -954,6 +962,112 @@ export const Actions = {
           status: "error" as const,
           message: `Couldn't reach HubSpot: ${err instanceof Error ? err.message : String(err)}`,
           upserted: 0,
+        };
+      }
+    },
+  }),
+  testHubSpotSync: defineAction({
+    description:
+      "Tests the saved HubSpot key: counts companies in HubSpot and proves the note-push path by creating then deleting an unassociated test note (never attached to a prospect).",
+    request: z.object({}),
+    response: testSyncResponse,
+    async handler(ctx): Promise<z.infer<typeof testSyncResponse>> {
+      const token = await getSetting(ctx, "hubspot_token");
+      const lastSyncedAt = await getSetting(ctx, "hubspot_last_synced_at");
+      if (!token) {
+        return {
+          status: "not_connected" as const,
+          message:
+            "FAIL — no HubSpot key saved yet. Paste your key above, tap Save, then test again.",
+          companiesInHubSpot: null,
+          noteTest: "skipped" as const,
+          lastSyncedAt,
+        };
+      }
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      };
+      try {
+        // 1) Key valid + company count in HubSpot.
+        let after: string | undefined;
+        let count = 0;
+        for (let page = 0; page < 25; page++) {
+          const url = new URL("https://api.hubapi.com/crm/v3/objects/companies");
+          url.searchParams.set("properties", "name");
+          url.searchParams.set("limit", "100");
+          if (after) url.searchParams.set("after", after);
+          const res = await fetch(url.toString(), { headers });
+          if (!res.ok) {
+            return {
+              status: "error" as const,
+              message: `FAIL — HubSpot rejected the key (${res.status}). Re-paste the full key and check Companies read/write scope.`,
+              companiesInHubSpot: null,
+              noteTest: "skipped" as const,
+              lastSyncedAt,
+            };
+          }
+          const body = (await res.json()) as {
+            results?: unknown[];
+            paging?: { next?: { after?: string } };
+          };
+          count += body.results?.length ?? 0;
+          after = body.paging?.next?.after;
+          if (!after) break;
+        }
+        // 2) Note-push path: create an UNASSOCIATED test note, delete it.
+        let noteTest: "passed" | "failed" = "failed";
+        let noteDetail = "";
+        const createRes = await fetch(
+          "https://api.hubapi.com/crm/v3/objects/notes",
+          {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              properties: {
+                hs_timestamp: Date.now(),
+                hs_note_body:
+                  "Dialer sync test — safe to delete. Not attached to any prospect.",
+              },
+            }),
+          },
+        );
+        if (createRes.ok) {
+          const created = (await createRes.json()) as { id?: string };
+          if (created.id) {
+            const delRes = await fetch(
+              `https://api.hubapi.com/crm/v3/objects/notes/${created.id}`,
+              { method: "DELETE", headers },
+            );
+            if (delRes.ok || delRes.status === 204) {
+              noteTest = "passed";
+            } else {
+              noteDetail = ` Test note was created but HubSpot would not delete it (${delRes.status}); it is not attached to any prospect.`;
+            }
+          }
+        } else {
+          noteDetail = ` HubSpot rejected the test note (${createRes.status}).`;
+        }
+        const synced = lastSyncedAt
+          ? ` Last synced ${new Date(lastSyncedAt).toLocaleString()}.`
+          : " Not synced yet — tap Sync HubSpot now.";
+        return {
+          status: noteTest === "passed" ? ("ok" as const) : ("error" as const),
+          message:
+            noteTest === "passed"
+              ? `PASS — key works, ${count} companies in HubSpot, and note push works (test note created and deleted, no prospect touched).${synced}`
+              : `PARTIAL — key works and HubSpot has ${count} companies, but the note test did not pass.${noteDetail} Your next real call note is the proof to check.${synced}`,
+          companiesInHubSpot: count,
+          noteTest,
+          lastSyncedAt,
+        };
+      } catch (err) {
+        return {
+          status: "error" as const,
+          message: `FAIL — couldn't reach HubSpot: ${err instanceof Error ? err.message : String(err)}`,
+          companiesInHubSpot: null,
+          noteTest: "skipped" as const,
+          lastSyncedAt,
         };
       }
     },
