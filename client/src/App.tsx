@@ -414,7 +414,7 @@ function EmailComposer({
   onLogEmail,
 }: {
   company: Company;
-  onLogEmail: (companyId: number, subject: string) => void;
+  onLogEmail: (companyId: number, subject: string, body: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [subject, setSubject] = useState(() => defaultEmailSubject(company));
@@ -432,7 +432,7 @@ function EmailComposer({
 
   const openGmail = () => {
     const where = openExternal(gmailComposeUrl(company.email.trim(), subject.trim(), body));
-    onLogEmail(company.id, subject.trim());
+    onLogEmail(company.id, subject.trim(), body);
     setNote(
       where === "tab"
         ? `Gmail opened in a new tab to ${company.email} with the pitch filled in — just review it and hit Send in Gmail. Logged here as emailed.`
@@ -526,7 +526,7 @@ function EmailIconButton({
   onLogEmail,
 }: {
   company: Company;
-  onLogEmail: (companyId: number, subject: string) => void;
+  onLogEmail: (companyId: number, subject: string, body: string) => void;
 }) {
   if (!company.email.trim()) return null;
   const subject = defaultEmailSubject(company);
@@ -536,8 +536,9 @@ function EmailIconButton({
       aria-label={`Email ${company.name} at ${company.email} with Gmail`}
       title={`Email with Gmail — ${company.email}`}
       onClick={() => {
-        openExternal(gmailComposeUrl(company.email.trim(), subject, defaultEmailBody(company)));
-        onLogEmail(company.id, subject);
+        const body = defaultEmailBody(company);
+        openExternal(gmailComposeUrl(company.email.trim(), subject, body));
+        onLogEmail(company.id, subject, body);
       }}
       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
     >
@@ -744,8 +745,8 @@ export function App() {
       // block Brian. The count just won't tick up this time.
     },
   });
-  const handleLogEmail = (companyId: number, subject: string) => {
-    logEmailMut.mutate({ companyId, subject });
+  const handleLogEmail = (companyId: number, subject: string, body = "") => {
+    logEmailMut.mutate({ companyId, subject, body });
   };
 
   const logBulkMut = useMutation({
@@ -1018,7 +1019,7 @@ export function App() {
       const first = list[0];
       if (!first) return;
       const personal = personalizedFromBulk(subject, bulkBody, first);
-      logEmailMut.mutate({ companyId: first.id, subject: personal.subject });
+      logEmailMut.mutate({ companyId: first.id, subject: personal.subject, body: personal.body });
       const where = openExternal(gmailComposeUrl(first.email.trim(), personal.subject, personal.body));
       setBulkBccBatch(0);
       setBulkPersonalIdx(1);
@@ -1032,7 +1033,7 @@ export function App() {
     }
     const batch = list.slice(0, BCC_BATCH_SIZE);
     const totalBatches = Math.max(1, Math.ceil(list.length / BCC_BATCH_SIZE));
-    logBulkMut.mutate({ companyIds: batch.map((c) => c.id), subject });
+    logBulkMut.mutate({ companyIds: batch.map((c) => c.id), subject, body: bulkBody });
     const where = openExternal(gmailBccUrl(batch.map((c) => c.email.trim()), subject, bulkBody));
     setBulkBccBatch(1);
     setBulkPersonalIdx(0);
@@ -1678,7 +1679,7 @@ export function App() {
                                 const batch = currentBccBatch;
                                 if (batch.length === 0) return;
                                 const where = openExternal(gmailBccUrl(batch.map((c) => c.email.trim()), bulkSubject.trim(), bulkBody));
-                                logBulkMut.mutate({ companyIds: batch.map((c) => c.id), subject: bulkSubject.trim() });
+                                logBulkMut.mutate({ companyIds: batch.map((c) => c.id), subject: bulkSubject.trim(), body: bulkBody });
                                 setBulkStarted(true);
                                 setBulkSentCount((n) => n + batch.length);
                                 setBulkNote(
@@ -1733,7 +1734,7 @@ export function App() {
                                   const c = currentPersonal;
                                   const { subject, body } = personalizedFromBulk(bulkSubject, bulkBody, c);
                                   const where = openExternal(gmailComposeUrl(c.email.trim(), subject, body));
-                                  handleLogEmail(c.id, subject);
+                                  handleLogEmail(c.id, subject, body);
                                   setBulkStarted(true);
                                   setBulkSentCount((n) => n + 1);
                                   setBulkNote(where === "tab" ? `Gmail opened for ${c.name} — review & Send in Gmail, then tap Next here.` : `Gmail opening for ${c.name} — Send in Gmail, then Back to continue.`);

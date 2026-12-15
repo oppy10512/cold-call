@@ -338,6 +338,175 @@ async function hubspotPushOutcome(
 }
 
 
+// Push one structured email note to HubSpot. The [dialer-emailed:<ISO>]
+// tag is what lets Sync rebuild email logs / emailed counts / Recent
+// emails after a no-volume redeploy wipes the dialer database — the same
+// durable-store trick call statuses and reminders already use. Before
+// this, bulk email logs never reached HubSpot at all and single-email
+// notes carried no tag the restore understood, so emailed history
+// vanished on every update while calls came back.
+// Brian wants a COPY of every email he sends through Gmail in HubSpot,
+// on each recipient company — subject, body, date, recipient — for
+// single emails and every blast/BCC recipient. The service key can
+// create email engagements (verified), so each send writes one email
+// engagement per company (associationTypeId 186 email -> company) with
+// the full copy, plus the structured [dialer-emailed:<ISO>] tag in the
+// text. Scope limit, verified: the key can CREATE email engagements
+// but cannot READ them back (403, needs sales-email-read), so each send
+// ALSO writes the tagged note — notes are readable and are what Sync
+// restores emailed status from. Copy for Brian, tag for the dialer.
+function emailNoteBody(subject: string, sentAtMs: number): string {
+  const cleanSubject = subject.replace(/[\[\]]/g, "").trim();
+  return (
+    `Email logged from the dialer — emailed via Gmail` +
+    (cleanSubject ? ` — subject: ${cleanSubject}` : "") +
+    ` [dialer-emailed:${new Date(sentAtMs).toISOString()}]`
+  );
+}
+
+function emailCopyText(subject: string, body: string, recipient: string, sentAtMs: number): string {
+  return [
+    `To: ${recipient}`,
+    `Subject: ${subject}`,
+    `Date: ${new Date(sentAtMs).toISOString()}`,
+    ``,
+    body.trim(),
+    ``,
+    `[dialer-emailed:${new Date(sentAtMs).toISOString()}]`,
+  ].join("\n");
+}
+
+function emailEngagementInput(hsId: string, subject: string, body: string, recipient: string, sentAtMs: number) {
+  return {
+    properties: {
+      hs_timestamp: sentAtMs,
+      hs_email_direction: "EMAIL",
+      hs_email_status: "SENT",
+      hs_email_subject: subject,
+      hs_email_text: emailCopyText(subject, body, recipient, sentAtMs),
+      hs_email_from_email: "opie105121@gmail.com",
+      hs_email_to_email: recipient,
+    },
+    associations: [{ to: { id: hsId }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 186 }] }],
+  };
+}
+
+async function hubspotResolveCompanyId(
+  ctx: Ctx, token: string, companyId: number,
+): Promise<string | null> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db
+    .select({ hubspotId: schema.companies.hubspotId, name: schema.companies.name, phone: schema.companies.phone })
+    .from(schema.companies)
+    .where(eq(schema.companies.id, companyId))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  if (row.hubspotId) return row.hubspotId;
+  const hsId = await hubspotFindCompanyId(token, row.name, row.phone);
+  if (hsId) {
+    await db.update(schema.companies).set({ hubspotId: hsId })
+      .where(eq(schema.companies.id, companyId));
+  }
+  return hsId;
+}
+
+async function hubspotPushEmailNote(
+  ctx: Ctx, token: string, companyId: number, subject: string, sentAtMs: number, body = "",
+): Promise<boolean> {
+  const hsId = await hubspotResolveCompanyId(ctx, token, companyId);
+  if (!hsId) {
+    console.error(`[dialer] HubSpot email note skipped: no HubSpot match for company ${companyId}`);
+    return false;
+  }
+  const db2 = ctx.db<typeof schema>();
+  const comp = (await db2.select({ email: schema.companies.email }).from(schema.companies)
+    .where(eq(schema.companies.id, companyId)).limit(1))[0];
+  try {
+    const res = await fetch("https://api.hubapi.com/crm/v3/objects/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(emailEngagementInput(hsId, subject, body, comp?.email ?? "", sentAtMs)),
+    });
+    if (!res.ok) {
+      console.error(`[dialer] HubSpot email engagement push failed: ${res.status} ${await res.text()}`);
+    }
+  } catch (err) {
+    console.error("[dialer] HubSpot email engagement push error:", err);
+  }
+  try {
+    const noteRes = await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        properties: { hs_note_body: emailNoteBody(subject, sentAtMs), hs_timestamp: sentAtMs },
+        associations: [{ to: { id: hsId }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 190 }] }],
+      }),
+    });
+    if (!noteRes.ok) {
+      console.error(`[dialer] HubSpot email tag note failed: ${noteRes.status} ${await noteRes.text()}`);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[dialer] HubSpot email tag note error:", err);
+    return false;
+  }
+}
+
+// Bulk path: one structured note per recipient company, batch-created
+// (100 per request) so a 50-practice BCC batch is one HubSpot call.
+async function hubspotPushBulkEmailNotes(
+  ctx: Ctx, token: string, companyIds: number[], subject: string, sentAtMs: number, body = "",
+): Promise<number> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.companies);
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const inputs: unknown[] = [];
+  const noteInputs: unknown[] = [];
+  for (const companyId of companyIds) {
+    let hsId = byId.get(companyId)?.hubspotId ?? null;
+    if (!hsId) hsId = await hubspotResolveCompanyId(ctx, token, companyId);
+    if (!hsId) {
+      console.error(`[dialer] HubSpot bulk email note skipped: no HubSpot match for company ${companyId}`);
+      continue;
+    }
+    inputs.push(emailEngagementInput(hsId, subject, body, byId.get(companyId)?.email ?? "", sentAtMs));
+    noteInputs.push({
+      properties: { hs_note_body: emailNoteBody(subject, sentAtMs), hs_timestamp: sentAtMs },
+      associations: [{ to: { id: hsId }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 190 }] }],
+    });
+  }
+  let noted = 0;
+  for (let i = 0; i < inputs.length; i += 100) {
+    const chunk = inputs.slice(i, i + 100);
+    try {
+      const res = await fetch("https://api.hubapi.com/crm/v3/objects/emails/batch/create", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ inputs: chunk }),
+      });
+      if (!res.ok) {
+        console.error(`[dialer] HubSpot bulk email notes failed: ${res.status} ${await res.text()}`);
+        continue;
+      }
+      const body = (await res.json()) as { results?: unknown[] };
+      noted += body.results?.length ?? chunk.length;
+      const noteRes = await fetch("https://api.hubapi.com/crm/v3/objects/notes/batch/create", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ inputs: noteInputs.slice(i, i + 100) }),
+      });
+      if (!noteRes.ok) {
+        console.error(`[dialer] HubSpot bulk email tag notes failed: ${noteRes.status} ${await noteRes.text()}`);
+      }
+    } catch (err) {
+      console.error("[dialer] HubSpot bulk email notes error:", err);
+    }
+  }
+  return noted;
+}
+
 // Push a reminder state change to HubSpot as a structured note so it
 // survives a dialer redeploy. Best-effort.
 async function hubspotPushReminderState(
@@ -354,12 +523,12 @@ async function hubspotPushReminderState(
 // already-called prospects returning to the to-call queue after an update.
 async function hubspotRestoreFromNotes(
   ctx: Ctx, token: string,
-): Promise<{ statuses: number; reminders: number }> {
+): Promise<{ statuses: number; reminders: number; emails: number }> {
   const db = ctx.db<typeof schema>();
   const rows = await db.select().from(schema.companies);
   const withHs = rows.filter((r) => r.hubspotId);
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
-  let statuses = 0, remindersMade = 0;
+  let statuses = 0, remindersMade = 0, emailsMade = 0;
   // Batch associations companies -> notes, 100 at a time.
   const noteIdsByCompany = new Map<string, string[]>();
   for (let i = 0; i < withHs.length; i += 100) {
@@ -377,7 +546,7 @@ async function hubspotRestoreFromNotes(
     } catch (err) { console.error("[dialer] notes assoc error", err); }
   }
   const allNoteIds = [...new Set([...noteIdsByCompany.values()].flat())];
-  if (allNoteIds.length === 0) return { statuses, reminders: remindersMade };
+  
   const notesById = new Map<string, { body: string; ts: number }>();
   for (let i = 0; i < allNoteIds.length; i += 100) {
     const chunk = allNoteIds.slice(i, i + 100);
@@ -396,14 +565,52 @@ async function hubspotRestoreFromNotes(
       }
     } catch (err) { console.error("[dialer] notes read error", err); }
   }
+  // Email engagements (full copies) are the other restore source.
+  const emailIdsByCompany = new Map<string, string[]>();
+  for (let i = 0; i < withHs.length; i += 100) {
+    const chunk = withHs.slice(i, i + 100);
+    try {
+      const res = await fetch("https://api.hubapi.com/crm/v4/associations/companies/emails/batch/read", {
+        method: "POST", headers,
+        body: JSON.stringify({ inputs: chunk.map((c) => ({ id: c.hubspotId })) }),
+      });
+      if (!res.ok) { console.error(`[dialer] emails assoc batch failed ${res.status}`); continue; }
+      const body = (await res.json()) as { results?: Array<{ from?: { id: string }; to?: Array<{ toObjectId: number | string }> }> };
+      for (const r of body.results ?? []) {
+        if (r.from?.id && r.to?.length) emailIdsByCompany.set(String(r.from.id), r.to.map((t) => String(t.toObjectId)));
+      }
+    } catch (err) { console.error("[dialer] emails assoc error", err); }
+  }
+  const allEmailIds = [...new Set([...emailIdsByCompany.values()].flat())];
+  const emailsById = new Map<string, { subject: string; text: string; ts: number }>();
+  for (let i = 0; i < allEmailIds.length; i += 100) {
+    const chunk = allEmailIds.slice(i, i + 100);
+    try {
+      const res = await fetch("https://api.hubapi.com/crm/v3/objects/emails/batch/read", {
+        method: "POST", headers,
+        body: JSON.stringify({ properties: ["hs_email_subject", "hs_email_text", "hs_timestamp"], inputs: chunk.map((id) => ({ id })) }),
+      });
+      if (!res.ok) { console.error(`[dialer] emails batch read failed ${res.status}`); continue; }
+      const body = (await res.json()) as { results?: Array<{ id: string; properties?: Record<string, string | null> }> };
+      for (const n of body.results ?? []) {
+        emailsById.set(String(n.id), {
+          subject: n.properties?.hs_email_subject ?? "",
+          text: n.properties?.hs_email_text ?? "",
+          ts: n.properties?.hs_timestamp ? new Date(n.properties.hs_timestamp).getTime() : 0,
+        });
+      }
+    } catch (err) { console.error("[dialer] emails read error", err); }
+  }
   const existingLogs = await db.select().from(schema.callLogs);
   const existingReminders = await db.select().from(schema.reminders).where(isNull(schema.reminders.doneAt));
+  const existingEmailLogs = await db.select().from(schema.emailLogs);
   for (const company of withHs) {
     const ids = noteIdsByCompany.get(company.hubspotId as string) ?? [];
     const notes = ids.map((id) => notesById.get(id)).filter(Boolean)
       .sort((a, b) => (a!.ts - b!.ts)) as { body: string; ts: number }[];
-    const dialerNotes = notes.filter((n) => /Cold call logged from the dialer|dialer-status:|dialer-callback:|dialer-reminder-done/.test(n.body));
-    if (dialerNotes.length === 0) continue;
+    const dialerNotes = notes.filter((n) => /Cold call logged from the dialer|Email logged from the dialer|dialer-status:|dialer-callback:|dialer-reminder-done|dialer-emailed:|outcome:\s*emailed/.test(n.body));
+    const engagementIds = emailIdsByCompany.get(company.hubspotId as string) ?? [];
+    if (dialerNotes.length === 0 && engagementIds.length === 0) continue;
     // Latest outcome/status
     let latestStatus: string | null = null, latestOutcome: string | null = null, latestTs = 0, latestNote = "";
     let callbackAt: string | null = null, callbackContact = "", callbackNote = "", callbackTs = 0, doneTs = 0;
@@ -443,6 +650,51 @@ async function hubspotRestoreFromNotes(
         });
       }
     }
+    // Restore every emailed tag (and legacy untagged single-email
+    // notes) as an email log. Tagged notes carry the exact log time,
+    // so re-sync dedupes on company + timestamp and stays idempotent;
+    // emailed counts, last-emailed, emailedToday and Recent emails all
+    // derive from these logs. Email notes never touch call status.
+    for (const n of dialerNotes) {
+      const tag = n.body.match(/\[dialer-emailed:([^\]]+)\]/);
+      const isLegacyEmail = !tag && /outcome:\s*emailed via Gmail/.test(n.body);
+      if (!tag && !isLegacyEmail) continue;
+      const emailTs = tag ? new Date(tag[1] as string).getTime() : n.ts;
+      if (!emailTs || isNaN(emailTs)) continue;
+      const subjectMatch = n.body.match(/subject:\s*(.+?)\s*\[dialer-emailed:/);
+      const legacySubject = n.body.match(/outcome:\s*emailed via Gmail\s*—\s*(.+)$/);
+      const subject = (subjectMatch?.[1] ?? legacySubject?.[1] ?? "")
+        .replace(/\[dialer-[^\]]+\]/g, "").trim().slice(0, 300);
+      const dupe = existingEmailLogs.some((l) =>
+        l.companyId === company.id &&
+        (tag
+          ? Math.abs(l.createdAt - emailTs) < 2000
+          : Math.abs(l.createdAt - emailTs) < 5 * 60000 && l.subject === subject));
+      if (dupe) continue;
+      const inserted = await db.insert(schema.emailLogs).values({
+        companyId: company.id, subject, createdAt: emailTs,
+      }).returning({ id: schema.emailLogs.id });
+      existingEmailLogs.push({ id: inserted[0]!.id, companyId: company.id, subject, createdAt: emailTs });
+      emailsMade++;
+    }
+    for (const eid of engagementIds) {
+      const eng = emailsById.get(eid);
+      if (!eng) continue;
+      const tag = eng.text.match(/\[dialer-emailed:([^\]]+)\]/);
+      if (!tag && !/Dental Supply USA/.test(eng.subject)) continue;
+      const emailTs = tag ? new Date(tag[1] as string).getTime() : eng.ts;
+      if (!emailTs || isNaN(emailTs)) continue;
+      const subject = eng.subject.slice(0, 300);
+      const dupe = existingEmailLogs.some((l) =>
+        l.companyId === company.id && l.subject === subject &&
+        Math.abs(l.createdAt - emailTs) < 5 * 60000);
+      if (dupe) continue;
+      const inserted = await db.insert(schema.emailLogs).values({
+        companyId: company.id, subject, createdAt: emailTs,
+      }).returning({ id: schema.emailLogs.id });
+      existingEmailLogs.push({ id: inserted[0]!.id, companyId: company.id, subject, createdAt: emailTs });
+      emailsMade++;
+    }
     if (callbackAt && callbackTs > doneTs) {
       const dueMs = new Date(callbackAt).getTime();
       const exists = existingReminders.some((r) => r.companyId === company.id && Math.abs(r.dueAt - dueMs) < 60000);
@@ -455,7 +707,7 @@ async function hubspotRestoreFromNotes(
       }
     }
   }
-  return { statuses, reminders: remindersMade };
+  return { statuses, reminders: remindersMade, emails: emailsMade };
 }
 
 async function getSetting(ctx: Ctx, key: string): Promise<string | null> {
@@ -829,25 +1081,22 @@ export const Actions = {
     request: z.object({
       companyId: z.number().int().positive(),
       subject: z.string().trim().max(300).default(""),
+      body: z.string().max(20000).default(""),
     }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
+      const now = Date.now();
       await db.insert(schema.emailLogs).values({
         companyId: args.companyId,
         subject: args.subject,
-        createdAt: Date.now(),
+        createdAt: now,
       });
-      // Best-effort HubSpot note, same as calls, when connected in-app.
+      // Best-effort structured HubSpot note so this email survives a
+      // redeploy and restores on the next sync, same as calls.
       const token = await getSetting(ctx, "hubspot_token");
       if (token) {
-        await hubspotPushOutcome(
-          ctx,
-          token,
-          args.companyId,
-          "emailed via Gmail",
-          args.subject,
-        );
+        await hubspotPushEmailNote(ctx, token, args.companyId, args.subject, now, args.body);
       }
       ctx.invalidateQueries();
       return { ok: true as const };
@@ -860,8 +1109,9 @@ export const Actions = {
     request: z.object({
       companyIds: z.array(z.number().int().positive()).min(1).max(400),
       subject: z.string().trim().max(300).default(""),
+      body: z.string().max(20000).default(""),
     }),
-    response: z.object({ logged: z.number() }),
+    response: z.object({ logged: z.number(), hubspotNoted: z.number() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const now = Date.now();
@@ -875,8 +1125,15 @@ export const Actions = {
         });
         logged++;
       }
+      // One structured HubSpot note per recipient company so the whole
+      // batch restores after a redeploy instead of vanishing.
+      let hubspotNoted = 0;
+      const token = await getSetting(ctx, "hubspot_token");
+      if (token) {
+        hubspotNoted = await hubspotPushBulkEmailNotes(ctx, token, args.companyIds, args.subject, now, args.body);
+      }
       ctx.invalidateQueries();
-      return { logged };
+      return { logged, hubspotNoted };
     },
   }),
 
@@ -1285,7 +1542,7 @@ export const Actions = {
         ctx.invalidateQueries();
         return {
           status: "ok" as const,
-          message: `Synced ${upserted} companies from HubSpot. Restored called status for ${restored.statuses} companies and ${restored.reminders} callback reminders from HubSpot notes — already-called prospects stay out of the to-call queue.`,
+          message: `Synced ${upserted} companies from HubSpot. Restored called status for ${restored.statuses} companies, ${restored.reminders} callback reminders, and ${restored.emails} email logs from HubSpot notes — already-called prospects stay out of the to-call queue and emailed history comes back too.`,
           upserted,
         };
       } catch (err) {

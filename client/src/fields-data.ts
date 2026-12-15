@@ -212,6 +212,10 @@ export const FIELDS: FieldsMap = {
     "subject": {
       "name": "subject",
       "maxLength": 300
+    },
+    "body": {
+      "name": "body",
+      "maxLength": 20000
     }
   },
   "logBulkEmail": {
@@ -224,6 +228,10 @@ export const FIELDS: FieldsMap = {
     "subject": {
       "name": "subject",
       "maxLength": 300
+    },
+    "body": {
+      "name": "body",
+      "maxLength": 20000
     }
   },
   "listRecentEmails": {
