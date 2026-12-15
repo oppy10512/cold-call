@@ -1247,8 +1247,8 @@ export function App() {
                 <a href="#reminders-panel" className="mt-2 inline-block rounded-full bg-white px-4 py-2 font-extrabold text-red-700">Open reminders</a>
               </div>
             )}
-            {/* HubSpot Sync | Callback reminders | Send all email — side by side, one right next to the other */}
-            <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+            {/* HubSpot Sync first | Send all email — side by side */}
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
             {/* ---------- HubSpot sync (first, left) ---------- */}
             <section
               id="hubspot-panel"
@@ -1416,87 +1416,6 @@ export function App() {
                 >
                   {syncMessage}
                 </p>
-              )}
-            </section>
-
-
-            {/* ---------- Callback reminders ---------- */}
-            <section id="reminders-panel" aria-label="Callback reminders" className="min-w-0 scroll-mt-24 rounded-[var(--radius)] border-2 border-amber-500 bg-[var(--surface)] p-4 shadow-sm sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><Bell className="h-6 w-6" aria-hidden /> Callback reminders</h2>
-                <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${dueReminders.length ? "bg-red-600" : "bg-amber-500"}`}>
-                  {reminders.length === 0 ? "None set" : dueReminders.length ? `${dueReminders.length} DUE NOW` : `${reminders.length} upcoming`}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-[var(--dim)]">
-                This list changes each day: <strong>Today</strong> shows only today's callbacks, tomorrow and later days sit under their own day below, and unfinished overdue ones stay in their own section so they aren't lost. Set one when you log a call as <strong>Call back later</strong> or <strong>Interested</strong> — pick a time and who to ask for.
-                While this dialer is open you'll get a red banner here (and a browser alert if you allow it) at the due time. If the dialer is closed, no phone push — Muse can also remind you in chat.
-              </p>
-              {notifPerm === "default" && (
-                <button type="button" className="mt-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold"
-                  onClick={() => { void Notification.requestPermission().then((perm) => setNotifPerm(perm)); }}>
-                  Enable browser alerts for due callbacks
-                </button>
-              )}
-              {notifPerm === "denied" && <p className="mt-1 text-xs text-[var(--dim)]">Browser alerts are blocked — the red banner above still shows while the dialer is open.</p>}
-              {reminders.length === 0 ? (
-                <p className="mt-3 text-sm font-semibold">No callback reminders yet. Your next callback will show up here.</p>
-              ) : (
-                <div className="mt-3 space-y-4">
-                  {([
-                    ...(overdueReminders.length ? [{ label: "Overdue — not done yet", items: overdueReminders }] : []),
-                    { label: `Today — ${new Date(nowTick).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" })}`, items: todayReminders },
-                    ...futureGroups.map(([, items]) => ({ label: `${dayLabel(items[0]!.dueAt)} — ${new Date(items[0]!.dueAt).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" })}`, items })),
-                  ] as { label: string; items: Reminder[] }[]).map((group) => (
-                    <div key={group.label}>
-                      <h3 className="text-sm font-extrabold uppercase tracking-wide">{group.label} ({group.items.length})</h3>
-                      {group.items.length === 0 ? (
-                        <p className="mt-1 text-sm text-[var(--dim)]">No callbacks for today. Tomorrow's list is separate below.</p>
-                      ) : (
-                      <ul className="mt-1 divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)]">
-                  {group.items.map((r) => {
-                    const overdue = new Date(r.dueAt).getTime() <= nowTick;
-                    return (
-                      <li key={r.id} className={`px-3 py-3 ${overdue ? "bg-red-50 dark:bg-red-950" : ""}`}>
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="font-extrabold">{r.companyName}</p>
-                            <p className={`text-sm font-bold ${overdue ? "text-red-600" : ""}`}>{overdue ? "🔴 DUE — " : ""}{fmtDue(r.dueAt)}</p>
-                            <p className="text-sm text-[var(--dim)]">{r.phone}{r.city ? ` · ${r.city}` : ""}{r.contact ? ` · ask for ${r.contact}` : ""}</p>
-                            {r.note && <p className="text-sm">{r.note}</p>}
-                          </div>
-                          <CallLink phone={r.phone} name={r.companyName} variant="icon" />
-                        </div>
-                        {editingReminder === r.id ? (
-                          <div className="mt-2 flex flex-wrap items-center gap-2">
-                            <input type="datetime-local" aria-label="New callback time" value={editDue} onChange={(e) => setEditDue(e.target.value)}
-                              className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-2 py-2" />
-                            <button type="button" className="rounded-full bg-[var(--text)] px-3 py-1.5 text-sm font-bold text-[var(--bg)]"
-                              onClick={() => { if (editDue) reminderMut.mutate(() => api.updateReminder({ id: r.id, dueAt: new Date(editDue).toISOString() })); setEditingReminder(null); }}>Save time</button>
-                            <button type="button" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold" onClick={() => setEditingReminder(null)}>Cancel</button>
-                          </div>
-                        ) : (
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            <button type="button" className="rounded-full bg-[var(--go)] px-3 py-1.5 text-sm font-bold text-white"
-                              onClick={() => reminderMut.mutate(() => api.completeReminder({ id: r.id }))}>✓ Done</button>
-                            <button type="button" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold"
-                              onClick={() => reminderMut.mutate(() => api.updateReminder({ id: r.id, dueAt: new Date(Date.now() + 3600000).toISOString() }))}>Snooze 1 hour</button>
-                            <button type="button" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold"
-                              onClick={() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9,0,0,0); reminderMut.mutate(() => api.updateReminder({ id: r.id, dueAt: d.toISOString() })); }}>Snooze to tomorrow 9 AM</button>
-                            <button type="button" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold"
-                              onClick={() => { setEditingReminder(r.id); setEditDue(toLocalInput(new Date(r.dueAt))); }}>Edit time</button>
-                            <button type="button" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold text-[var(--dim)]"
-                              onClick={() => reminderMut.mutate(() => api.deleteReminder({ id: r.id }))}>Delete</button>
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })}
-                      </ul>
-                      )}
-                    </div>
-                  ))}
-                </div>
               )}
             </section>
 
@@ -1784,11 +1703,92 @@ export function App() {
                 </div>
               )}
             </section>
-
             </div>
 
+            {/* Callback reminders | Up next — side by side, same row */}
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+            {/* ---------- Callback reminders ---------- */}
+            <section id="reminders-panel" aria-label="Callback reminders" className="min-w-0 scroll-mt-24 rounded-[var(--radius)] border-2 border-amber-500 bg-[var(--surface)] p-4 shadow-sm sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><Bell className="h-6 w-6" aria-hidden /> Callback reminders</h2>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${dueReminders.length ? "bg-red-600" : "bg-amber-500"}`}>
+                  {reminders.length === 0 ? "None set" : dueReminders.length ? `${dueReminders.length} DUE NOW` : `${reminders.length} upcoming`}
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-[var(--dim)]">
+                This list changes each day: <strong>Today</strong> shows only today's callbacks, tomorrow and later days sit under their own day below, and unfinished overdue ones stay in their own section so they aren't lost. Set one when you log a call as <strong>Call back later</strong> or <strong>Interested</strong> — pick a time and who to ask for.
+                While this dialer is open you'll get a red banner here (and a browser alert if you allow it) at the due time. If the dialer is closed, no phone push — Muse can also remind you in chat.
+              </p>
+              {notifPerm === "default" && (
+                <button type="button" className="mt-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold"
+                  onClick={() => { void Notification.requestPermission().then((perm) => setNotifPerm(perm)); }}>
+                  Enable browser alerts for due callbacks
+                </button>
+              )}
+              {notifPerm === "denied" && <p className="mt-1 text-xs text-[var(--dim)]">Browser alerts are blocked — the red banner above still shows while the dialer is open.</p>}
+              {reminders.length === 0 ? (
+                <p className="mt-3 text-sm font-semibold">No callback reminders yet. Your next callback will show up here.</p>
+              ) : (
+                <div className="mt-3 space-y-4">
+                  {([
+                    ...(overdueReminders.length ? [{ label: "Overdue — not done yet", items: overdueReminders }] : []),
+                    { label: `Today — ${new Date(nowTick).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" })}`, items: todayReminders },
+                    ...futureGroups.map(([, items]) => ({ label: `${dayLabel(items[0]!.dueAt)} — ${new Date(items[0]!.dueAt).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" })}`, items })),
+                  ] as { label: string; items: Reminder[] }[]).map((group) => (
+                    <div key={group.label}>
+                      <h3 className="text-sm font-extrabold uppercase tracking-wide">{group.label} ({group.items.length})</h3>
+                      {group.items.length === 0 ? (
+                        <p className="mt-1 text-sm text-[var(--dim)]">No callbacks for today. Tomorrow's list is separate below.</p>
+                      ) : (
+                      <ul className="mt-1 divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)]">
+                  {group.items.map((r) => {
+                    const overdue = new Date(r.dueAt).getTime() <= nowTick;
+                    return (
+                      <li key={r.id} className={`px-3 py-3 ${overdue ? "bg-red-50 dark:bg-red-950" : ""}`}>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-extrabold">{r.companyName}</p>
+                            <p className={`text-sm font-bold ${overdue ? "text-red-600" : ""}`}>{overdue ? "🔴 DUE — " : ""}{fmtDue(r.dueAt)}</p>
+                            <p className="text-sm text-[var(--dim)]">{r.phone}{r.city ? ` · ${r.city}` : ""}{r.contact ? ` · ask for ${r.contact}` : ""}</p>
+                            {r.note && <p className="text-sm">{r.note}</p>}
+                          </div>
+                          <CallLink phone={r.phone} name={r.companyName} variant="icon" />
+                        </div>
+                        {editingReminder === r.id ? (
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <input type="datetime-local" aria-label="New callback time" value={editDue} onChange={(e) => setEditDue(e.target.value)}
+                              className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-2 py-2" />
+                            <button type="button" className="rounded-full bg-[var(--text)] px-3 py-1.5 text-sm font-bold text-[var(--bg)]"
+                              onClick={() => { if (editDue) reminderMut.mutate(() => api.updateReminder({ id: r.id, dueAt: new Date(editDue).toISOString() })); setEditingReminder(null); }}>Save time</button>
+                            <button type="button" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold" onClick={() => setEditingReminder(null)}>Cancel</button>
+                          </div>
+                        ) : (
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <button type="button" className="rounded-full bg-[var(--go)] px-3 py-1.5 text-sm font-bold text-white"
+                              onClick={() => reminderMut.mutate(() => api.completeReminder({ id: r.id }))}>✓ Done</button>
+                            <button type="button" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold"
+                              onClick={() => reminderMut.mutate(() => api.updateReminder({ id: r.id, dueAt: new Date(Date.now() + 3600000).toISOString() }))}>Snooze 1 hour</button>
+                            <button type="button" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold"
+                              onClick={() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9,0,0,0); reminderMut.mutate(() => api.updateReminder({ id: r.id, dueAt: d.toISOString() })); }}>Snooze to tomorrow 9 AM</button>
+                            <button type="button" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold"
+                              onClick={() => { setEditingReminder(r.id); setEditDue(toLocalInput(new Date(r.dueAt))); }}>Edit time</button>
+                            <button type="button" className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold text-[var(--dim)]"
+                              onClick={() => reminderMut.mutate(() => api.deleteReminder({ id: r.id }))}>Delete</button>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                      </ul>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
             {/* ---------- Up next / call screen ---------- */}
-            <section aria-label="Up next" className="mx-auto max-w-3xl pt-4">
+            <section aria-label="Up next" className="min-w-0 scroll-mt-24">
               {upNext ? (
                 <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
                   <div className="flex items-center justify-between gap-2">
@@ -1980,7 +1980,7 @@ export function App() {
                             <input id="reminder-contact" value={reminderContact} onChange={(e) => setReminderContact(e.target.value)}
                               placeholder="Manager, office manager, Dr. …"
                               className="mt-1 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5" />
-                            <p className="mt-1 text-xs text-[var(--dim)]">Your note above rides along with the reminder. It'll show in Callback reminders at the top, red when due.</p>
+                            <p className="mt-1 text-xs text-[var(--dim)]">Your note above rides along with the reminder. It'll show in Callback reminders right next to Up next, red when due.</p>
                           </>
                         )}
                       </div>
@@ -2047,6 +2047,7 @@ export function App() {
                 </div>
               )}
             </section>
+            </div>
 
             {/* ---------- List ---------- */}
             <section aria-label="Company list" className="mx-auto mt-8 max-w-3xl">
