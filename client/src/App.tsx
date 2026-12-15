@@ -1118,7 +1118,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]/95 pt-safe backdrop-blur">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
               <PhoneCall className="h-5 w-5" aria-hidden />
@@ -1190,7 +1190,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 pb-10">
+      <main className="mx-auto max-w-[1440px] px-4 pb-10">
         {dialer.isPending && (
           <p className="py-16 text-center text-[var(--dim)]">
             Loading your call list…
@@ -1235,11 +1235,24 @@ export function App() {
 
         {dialer.data && companies.length > 0 && (
           <>
-            {/* ---------- HubSpot sync (top, so it's the first thing seen) ---------- */}
+            {dueReminders.length > 0 && (
+              <div role="alert" className="mt-4 rounded-[var(--radius)] border-2 border-red-600 bg-red-600 p-4 text-white shadow-sm">
+                <p className="flex items-center gap-2 text-lg font-extrabold"><Bell className="h-6 w-6" aria-hidden /> Callback due now!</p>
+                {dueReminders.map((r) => (
+                  <p key={r.id} className="mt-1 font-semibold">
+                    {r.companyName} — {r.phone}{r.contact ? ` — ask for ${r.contact}` : ""}{r.note ? ` — ${r.note}` : ""} (due {fmtDue(r.dueAt)})
+                  </p>
+                ))}
+                <a href="#reminders-panel" className="mt-2 inline-block rounded-full bg-white px-4 py-2 font-extrabold text-red-700">Open reminders</a>
+              </div>
+            )}
+            {/* HubSpot Sync | Callback reminders | Send all email — side by side, one right next to the other */}
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+            {/* ---------- HubSpot sync (first, left) ---------- */}
             <section
               id="hubspot-panel"
               aria-label="HubSpot connection and sync"
-              className="mt-4 scroll-mt-24 rounded-[var(--radius)] border-2 border-[var(--accent)] bg-[var(--surface)] p-4 shadow-sm sm:p-5"
+              className="min-w-0 scroll-mt-24 rounded-[var(--radius)] border-2 border-[var(--accent)] bg-[var(--surface)] p-4 shadow-sm sm:p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xl font-extrabold tracking-tight">
@@ -1407,18 +1420,7 @@ export function App() {
 
 
             {/* ---------- Callback reminders ---------- */}
-            {dueReminders.length > 0 && (
-              <div role="alert" className="mt-4 rounded-[var(--radius)] border-2 border-red-600 bg-red-600 p-4 text-white shadow-sm">
-                <p className="flex items-center gap-2 text-lg font-extrabold"><Bell className="h-6 w-6" aria-hidden /> Callback due now!</p>
-                {dueReminders.map((r) => (
-                  <p key={r.id} className="mt-1 font-semibold">
-                    {r.companyName} — {r.phone}{r.contact ? ` — ask for ${r.contact}` : ""}{r.note ? ` — ${r.note}` : ""} (due {fmtDue(r.dueAt)})
-                  </p>
-                ))}
-                <a href="#reminders-panel" className="mt-2 inline-block rounded-full bg-white px-4 py-2 font-extrabold text-red-700">Open reminders</a>
-              </div>
-            )}
-            <section id="reminders-panel" aria-label="Callback reminders" className="mt-4 scroll-mt-24 rounded-[var(--radius)] border-2 border-amber-500 bg-[var(--surface)] p-4 shadow-sm sm:p-5">
+            <section id="reminders-panel" aria-label="Callback reminders" className="min-w-0 scroll-mt-24 rounded-[var(--radius)] border-2 border-amber-500 bg-[var(--surface)] p-4 shadow-sm sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><Bell className="h-6 w-6" aria-hidden /> Callback reminders</h2>
                 <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${dueReminders.length ? "bg-red-600" : "bg-amber-500"}`}>
@@ -1501,7 +1503,7 @@ export function App() {
             <section
               id="send-all-panel"
               aria-label="Send email to all practices"
-              className="mt-4 scroll-mt-24 rounded-[var(--radius)] border-2 border-[var(--text)] bg-[var(--surface)] p-4 shadow-sm sm:p-5"
+              className="min-w-0 scroll-mt-24 rounded-[var(--radius)] border-2 border-[var(--text)] bg-[var(--surface)] p-4 shadow-sm sm:p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -1782,8 +1784,10 @@ export function App() {
               )}
             </section>
 
+            </div>
+
             {/* ---------- Up next / call screen ---------- */}
-            <section aria-label="Up next" className="pt-4">
+            <section aria-label="Up next" className="mx-auto max-w-3xl pt-4">
               {upNext ? (
                 <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
                   <div className="flex items-center justify-between gap-2">
@@ -2044,7 +2048,7 @@ export function App() {
             </section>
 
             {/* ---------- List ---------- */}
-            <section aria-label="Company list" className="mt-8">
+            <section aria-label="Company list" className="mx-auto mt-8 max-w-3xl">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-extrabold tracking-tight">
                   Companies
@@ -2361,7 +2365,7 @@ export function App() {
             </section>
 
             {/* ---------- Recent calls ---------- */}
-            <section aria-label="Recent calls" className="mt-8">
+            <section aria-label="Recent calls" className="mx-auto mt-8 max-w-3xl">
               <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
                 <History className="h-5 w-5" aria-hidden /> Recent calls
               </h2>
@@ -2396,7 +2400,7 @@ export function App() {
             </section>
 
             {/* ---------- Recent emails ---------- */}
-            <section aria-label="Recent emails" className="mt-8">
+            <section aria-label="Recent emails" className="mx-auto mt-8 max-w-3xl">
               <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
                 <Mail className="h-5 w-5" aria-hidden /> Recent emails
               </h2>
