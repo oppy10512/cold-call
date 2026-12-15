@@ -8,7 +8,7 @@
 // list (identical to what's in his HubSpot) is what he dials from.
 
 import { defineAction, z, type ActionsModule, type Ctx } from "./sdk";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, isNull } from "drizzle-orm";
 import * as schema from "./schema";
 import { SEED_COMPANIES } from "./seed-companies";
 
@@ -51,8 +51,21 @@ const companyShape = z.object({
   lastEmailedAt: z.string().nullable(),
 });
 
+const reminderShape = z.object({
+  id: z.number(),
+  companyId: z.number(),
+  companyName: z.string(),
+  phone: z.string(),
+  city: z.string(),
+  dueAt: z.string(),
+  contact: z.string(),
+  note: z.string(),
+  createdAt: z.string(),
+});
+
 const dialerResponse = z.object({
   companies: z.array(companyShape),
+  reminders: z.array(reminderShape),
   stats: z.object({
     total: z.number(),
     remaining: z.number(),
@@ -61,6 +74,8 @@ const dialerResponse = z.object({
     interested: z.number(),
     emailedToday: z.number(),
     withEmail: z.number(),
+    dueReminders: z.number(),
+    upcomingReminders: z.number(),
   }),
   hubspot: z.object({
     connected: z.boolean(),
@@ -413,8 +428,22 @@ export const Actions = {
 
       const token = await getSetting(ctx, "hubspot_token");
       const lastSynced = await getSetting(ctx, "hubspot_last_synced_at");
+      const reminderRows = await db.select().from(schema.reminders)
+        .where(isNull(schema.reminders.doneAt))
+        .orderBy(asc(schema.reminders.dueAt));
+      const companyById = new Map(rows.map((r) => [r.id, r]));
 
       return {
+        reminders: reminderRows.flatMap((r) => {
+          const c = companyById.get(r.companyId);
+          return c ? [{
+            id: r.id, companyId: r.companyId, companyName: c.name,
+            phone: c.phone, city: c.city,
+            dueAt: new Date(r.dueAt).toISOString(),
+            contact: r.contact, note: r.note,
+            createdAt: new Date(r.createdAt).toISOString(),
+          }] : [];
+        }),
         companies: rows.map((r) => ({
           id: r.id,
           name: r.name,
@@ -445,6 +474,8 @@ export const Actions = {
           interested: rows.filter((r) => r.status === "interested").length,
           emailedToday,
           withEmail: rows.filter((r) => r.email.trim().length > 3).length,
+          dueReminders: reminderRows.filter((r) => r.dueAt <= Date.now()).length,
+          upcomingReminders: reminderRows.length,
         },
         hubspot: {
           connected: token != null && token.length > 0,
@@ -461,6 +492,8 @@ export const Actions = {
       companyId: z.number().int().positive(),
       outcome: outcomeEnum,
       note: z.string().trim().max(500).default(""),
+      reminderDueAt: z.string().datetime().nullable().default(null),
+      reminderContact: z.string().trim().max(200).default(""),
     }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
@@ -476,6 +509,15 @@ export const Actions = {
         .update(schema.companies)
         .set({ status: OUTCOME_TO_STATUS[args.outcome], lastCalledAt: now })
         .where(eq(schema.companies.id, args.companyId));
+      if (args.reminderDueAt) {
+        await db.insert(schema.reminders).values({
+          companyId: args.companyId,
+          dueAt: new Date(args.reminderDueAt).getTime(),
+          contact: args.reminderContact,
+          note: args.note,
+          createdAt: now,
+        });
+      }
       // Live push: if HubSpot is connected in-app, drop a note with the
       // outcome on the company in HubSpot right away.
       const token = await getSetting(ctx, "hubspot_token");
@@ -485,11 +527,157 @@ export const Actions = {
           token,
           args.companyId,
           args.outcome,
-          args.note,
+          args.note + (args.reminderDueAt ? ` Callback reminder set for ${new Date(args.reminderDueAt).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })} PT${args.reminderContact ? ` — ask for ${args.reminderContact}` : ""}.` : ""),
         );
       }
       ctx.invalidateQueries();
       return { ok: true as const };
+    },
+  }),
+
+  createReminder: defineAction({
+    description: "Creates a callback reminder for a company at a due date/time, with who to ask for and why.",
+    request: z.object({
+      companyId: z.number().int().positive(),
+      dueAt: z.string().datetime(),
+      contact: z.string().trim().max(200).default(""),
+      note: z.string().trim().max(500).default(""),
+    }),
+    response: z.object({ id: z.number() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const r = await db.insert(schema.reminders).values({
+        companyId: args.companyId, dueAt: new Date(args.dueAt).getTime(),
+        contact: args.contact, note: args.note, createdAt: Date.now(),
+      }).returning({ id: schema.reminders.id });
+      ctx.invalidateQueries();
+      return { id: r[0]!.id };
+    },
+  }),
+
+  updateReminder: defineAction({
+    description: "Snoozes or edits a callback reminder (new due time, contact, or note).",
+    request: z.object({
+      id: z.number().int().positive(),
+      dueAt: z.string().datetime().optional(),
+      contact: z.string().trim().max(200).optional(),
+      note: z.string().trim().max(500).optional(),
+    }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.reminders).set({
+        ...(args.dueAt ? { dueAt: new Date(args.dueAt).getTime() } : {}),
+        ...(args.contact !== undefined ? { contact: args.contact } : {}),
+        ...(args.note !== undefined ? { note: args.note } : {}),
+      }).where(eq(schema.reminders.id, args.id));
+      ctx.invalidateQueries();
+      return { ok: true as const };
+    },
+  }),
+
+  completeReminder: defineAction({
+    description: "Marks a callback reminder done; the call log stays.",
+    request: z.object({ id: z.number().int().positive() }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.reminders).set({ doneAt: Date.now() })
+        .where(eq(schema.reminders.id, args.id));
+      ctx.invalidateQueries();
+      return { ok: true as const };
+    },
+  }),
+
+  deleteReminder: defineAction({
+    description: "Deletes a callback reminder entirely (e.g. set by mistake).",
+    request: z.object({ id: z.number().int().positive() }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      await db.delete(schema.reminders).where(eq(schema.reminders.id, args.id));
+      ctx.invalidateQueries();
+      return { ok: true as const };
+    },
+  }),
+
+  restoreState: defineAction({
+    description: "One-time restore of statuses/call+email logs/reminders from a Muse backup after a no-volume redeploy wiped the DB. Only runs when there are no call logs yet, requires the restore code (hash checked), and never pushes anything to HubSpot.",
+    request: z.object({
+      code: z.string().min(10).max(200),
+      companies: z.array(z.object({
+        name: z.string(), phone: z.string(), status: statusEnum,
+        lastCalledAt: z.string().datetime().nullable(),
+      })).max(1000),
+      calls: z.array(z.object({
+        companyName: z.string(), phone: z.string(), outcome: outcomeEnum,
+        note: z.string().max(500), createdAt: z.string().datetime(),
+      })).max(1000),
+      emails: z.array(z.object({
+        companyName: z.string(), phone: z.string(),
+        subject: z.string().max(300), createdAt: z.string().datetime(),
+      })).max(2000),
+      reminders: z.array(z.object({
+        companyName: z.string(), phone: z.string(), dueAt: z.string().datetime(),
+        contact: z.string().max(200).default(""), note: z.string().max(500).default(""),
+      })).max(500).default([]),
+    }),
+    response: z.object({ status: z.enum(["restored","refused"]), message: z.string(), calls: z.number(), emails: z.number(), reminders: z.number() }),
+    async handler(ctx, args) {
+      const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(args.code)))]
+        .map((b) => b.toString(16).padStart(2, "0")).join("");
+      if (digest !== "713b912b807947d4cd5e6b18704680d7afaa52e13e4b4306016c38c11137f7af") {
+        return { status: "refused" as const, message: "Wrong restore code.", calls: 0, emails: 0, reminders: 0 };
+      }
+      const db = ctx.db<typeof schema>();
+      const existingLogs = await db.select({ id: schema.callLogs.id }).from(schema.callLogs).limit(1);
+      if (existingLogs.length > 0) {
+        return { status: "refused" as const, message: "Call logs already exist — restore only runs on a wiped database.", calls: 0, emails: 0, reminders: 0 };
+      }
+      let rows = await db.select().from(schema.companies);
+      if (rows.length === 0) {
+        const now = Date.now();
+        for (let i = 0; i < SEED_COMPANIES.length; i += 50) {
+          await db.insert(schema.companies).values(SEED_COMPANIES.slice(i, i + 50).map((c) => ({
+            name: c.name, address: c.address, city: c.city, state: c.state, zip: c.zip,
+            phone: c.phone, dentist: c.dentist, specialty: c.specialty, email: c.email,
+            status: "new" as const, createdAt: now,
+          })));
+        }
+        rows = await db.select().from(schema.companies);
+      }
+      const byKey = new Map(rows.map((r) => [`${r.name.trim().toLowerCase()}|${digits(r.phone)}`, r]));
+      const byPhone = new Map(rows.map((r) => [digits(r.phone), r]));
+      const find = (name: string, phone: string) =>
+        byKey.get(`${name.trim().toLowerCase()}|${digits(phone)}`) ?? byPhone.get(digits(phone));
+      for (const c of args.companies) {
+        const row = find(c.name, c.phone);
+        if (row) await db.update(schema.companies).set({
+          status: c.status,
+          lastCalledAt: c.lastCalledAt ? new Date(c.lastCalledAt).getTime() : row.lastCalledAt,
+        }).where(eq(schema.companies.id, row.id));
+      }
+      let calls = 0, emails = 0, reminders = 0;
+      for (const call of args.calls) {
+        const row = find(call.companyName, call.phone);
+        if (!row) continue;
+        await db.insert(schema.callLogs).values({ companyId: row.id, outcome: call.outcome, note: call.note, createdAt: new Date(call.createdAt).getTime() });
+        calls++;
+      }
+      for (const em of args.emails) {
+        const row = find(em.companyName, em.phone);
+        if (!row) continue;
+        await db.insert(schema.emailLogs).values({ companyId: row.id, subject: em.subject, createdAt: new Date(em.createdAt).getTime() });
+        emails++;
+      }
+      for (const rem of args.reminders) {
+        const row = find(rem.companyName, rem.phone);
+        if (!row) continue;
+        await db.insert(schema.reminders).values({ companyId: row.id, dueAt: new Date(rem.dueAt).getTime(), contact: rem.contact, note: rem.note, createdAt: Date.now() });
+        reminders++;
+      }
+      ctx.invalidateQueries();
+      return { status: "restored" as const, message: `Restored ${calls} call logs, ${emails} email logs, ${reminders} reminders.`, calls, emails, reminders };
     },
   }),
 

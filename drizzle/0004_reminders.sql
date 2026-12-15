@@ -1,0 +1,9 @@
+CREATE TABLE reminders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id INTEGER NOT NULL REFERENCES companies(id),
+  due_at INTEGER NOT NULL,
+  contact TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  done_at INTEGER,
+  created_at INTEGER NOT NULL
+);

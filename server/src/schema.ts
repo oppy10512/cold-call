@@ -64,6 +64,16 @@ export const emailLogs = sqliteTable("email_logs", {
   createdAt: integer("created_at").notNull(),
 });
 
+export const reminders = sqliteTable("reminders", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  companyId: integer("company_id").notNull().references(() => companies.id),
+  dueAt: integer("due_at").notNull(),
+  contact: text("contact").notNull().default(""),
+  note: text("note").notNull().default(""),
+  doneAt: integer("done_at"),
+  createdAt: integer("created_at").notNull(),
+});
+
 export const settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),

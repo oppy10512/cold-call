@@ -24,6 +24,11 @@ export interface FieldsMap {
   "importCompanies": Record<string, FieldProps>;
   "getDialer": Record<string, FieldProps>;
   "logCall": Record<string, FieldProps>;
+  "createReminder": Record<string, FieldProps>;
+  "updateReminder": Record<string, FieldProps>;
+  "completeReminder": Record<string, FieldProps>;
+  "deleteReminder": Record<string, FieldProps>;
+  "restoreState": Record<string, FieldEntry>;
   "logEmail": Record<string, FieldProps>;
   "logBulkEmail": Record<string, FieldProps>;
   "listRecentEmails": Record<string, FieldProps>;
@@ -35,6 +40,7 @@ export interface FieldsMap {
   "saveHubSpotToken": Record<string, FieldProps>;
   "disconnectHubSpot": Record<string, FieldProps>;
   "syncHubSpot": Record<string, FieldProps>;
+  "testHubSpotSync": Record<string, FieldProps>;
 }
 
 export const FIELDS: FieldsMap = {
@@ -54,6 +60,145 @@ export const FIELDS: FieldsMap = {
     "note": {
       "name": "note",
       "maxLength": 500
+    },
+    "reminderDueAt": {
+      "name": "reminderDueAt"
+    },
+    "reminderContact": {
+      "name": "reminderContact",
+      "maxLength": 200
+    }
+  },
+  "createReminder": {
+    "companyId": {
+      "name": "companyId",
+      "type": "number",
+      "step": 1,
+      "required": true,
+      "min": 1
+    },
+    "dueAt": {
+      "name": "dueAt"
+    },
+    "contact": {
+      "name": "contact",
+      "maxLength": 200
+    },
+    "note": {
+      "name": "note",
+      "maxLength": 500
+    }
+  },
+  "updateReminder": {
+    "id": {
+      "name": "id",
+      "type": "number",
+      "step": 1,
+      "required": true,
+      "min": 1
+    },
+    "dueAt": {
+      "name": "dueAt"
+    },
+    "contact": {
+      "name": "contact",
+      "maxLength": 200
+    },
+    "note": {
+      "name": "note",
+      "maxLength": 500
+    }
+  },
+  "completeReminder": {
+    "id": {
+      "name": "id",
+      "type": "number",
+      "step": 1,
+      "required": true,
+      "min": 1
+    }
+  },
+  "deleteReminder": {
+    "id": {
+      "name": "id",
+      "type": "number",
+      "step": 1,
+      "required": true,
+      "min": 1
+    }
+  },
+  "restoreState": {
+    "code": {
+      "name": "code",
+      "minLength": 10,
+      "required": true,
+      "maxLength": 200
+    },
+    "companies": {
+      "name": {
+        "name": "name"
+      },
+      "phone": {
+        "name": "phone"
+      },
+      "status": {
+        "name": "status"
+      },
+      "lastCalledAt": {
+        "name": "lastCalledAt"
+      }
+    },
+    "calls": {
+      "companyName": {
+        "name": "companyName"
+      },
+      "phone": {
+        "name": "phone"
+      },
+      "outcome": {
+        "name": "outcome"
+      },
+      "note": {
+        "name": "note",
+        "maxLength": 500
+      },
+      "createdAt": {
+        "name": "createdAt"
+      }
+    },
+    "emails": {
+      "companyName": {
+        "name": "companyName"
+      },
+      "phone": {
+        "name": "phone"
+      },
+      "subject": {
+        "name": "subject",
+        "maxLength": 300
+      },
+      "createdAt": {
+        "name": "createdAt"
+      }
+    },
+    "reminders": {
+      "companyName": {
+        "name": "companyName"
+      },
+      "phone": {
+        "name": "phone"
+      },
+      "dueAt": {
+        "name": "dueAt"
+      },
+      "contact": {
+        "name": "contact",
+        "maxLength": 200
+      },
+      "note": {
+        "name": "note",
+        "maxLength": 500
+      }
     }
   },
   "logEmail": {
@@ -205,5 +350,6 @@ export const FIELDS: FieldsMap = {
     }
   },
   "disconnectHubSpot": {},
-  "syncHubSpot": {}
+  "syncHubSpot": {},
+  "testHubSpotSync": {}
 };
