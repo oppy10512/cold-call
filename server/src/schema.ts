@@ -4,6 +4,10 @@
 // HubSpot company list; kept live afterwards by his edits and HubSpot syncs).
 // call_logs: one row per logged call outcome.
 // email_logs: one row per email opened/sent from the dialer to a company.
+// bounced_emails: returned/undeliverable addresses (normalized email is
+// the key) excluded from every Send All queue. Restored on HubSpot sync
+// from [dialer-bounced:<email>:<ISO>] notes, so the exclusion survives
+// redeploys; the companies themselves stay on the call list untouched.
 // settings: small key/value store (HubSpot token, last sync time).
 
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
@@ -72,6 +76,15 @@ export const reminders = sqliteTable("reminders", {
   note: text("note").notNull().default(""),
   doneAt: integer("done_at"),
   createdAt: integer("created_at").notNull(),
+});
+
+export const bouncedEmails = sqliteTable("bounced_emails", {
+  email: text("email").primaryKey(),
+  bouncedAt: integer("bounced_at"),
+  hubspotCompanyId: text("hubspot_company_id"),
+  hubspotNoteId: text("hubspot_note_id"),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
 });
 
 export const settings = sqliteTable("settings", {

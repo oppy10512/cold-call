@@ -29,6 +29,7 @@ export interface FieldsMap {
   "completeReminder": Record<string, FieldProps>;
   "deleteReminder": Record<string, FieldProps>;
   "restoreState": Record<string, FieldEntry>;
+  "seedBouncedEmails": Record<string, FieldProps>;
   "logEmail": Record<string, FieldProps>;
   "logBulkEmail": Record<string, FieldProps>;
   "listRecentEmails": Record<string, FieldProps>;
@@ -41,6 +42,7 @@ export interface FieldsMap {
   "disconnectHubSpot": Record<string, FieldProps>;
   "syncHubSpot": Record<string, FieldProps>;
   "testHubSpotSync": Record<string, FieldProps>;
+  "getSyncProgress": Record<string, FieldProps>;
 }
 
 export const FIELDS: FieldsMap = {
@@ -201,6 +203,7 @@ export const FIELDS: FieldsMap = {
       }
     }
   },
+  "seedBouncedEmails": {},
   "logEmail": {
     "companyId": {
       "name": "companyId",
@@ -359,5 +362,6 @@ export const FIELDS: FieldsMap = {
   },
   "disconnectHubSpot": {},
   "syncHubSpot": {},
-  "testHubSpotSync": {}
+  "testHubSpotSync": {},
+  "getSyncProgress": {}
 };

@@ -461,6 +461,14 @@ function EmailComposer({
     );
   }
 
+  if (company.emailBounced) {
+    return (
+      <p className="mt-3 rounded-[var(--radius)] border border-dashed border-[var(--border)] px-3 py-2.5 text-center text-sm text-[var(--dim)]">
+        <span className="font-mono">{company.email}</span> came back returned/undeliverable, so it&apos;s excluded from Send All and email here is off — phone is the way to reach them.
+      </p>
+    );
+  }
+
   const openGmail = () => {
     const where = openExternal(gmailComposeUrl(company.email.trim(), subject.trim(), body));
     onLogEmail(company.id, subject.trim(), body);
@@ -562,6 +570,19 @@ function EmailIconButton({
 }) {
   const [open, setOpen] = useState(false);
   if (!company.email.trim()) return null;
+  if (company.emailBounced) {
+    return (
+      <button
+        type="button"
+        disabled
+        aria-label={`Email disabled for ${company.name} — ${company.email} came back returned`}
+        title={`Returned/undeliverable — ${company.email} is excluded from email`}
+        className="flex h-11 w-11 shrink-0 cursor-not-allowed items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--dim)] opacity-50"
+      >
+        <Mail className="h-5 w-5" aria-hidden />
+      </button>
+    );
+  }
   return (
     <>
       <button
@@ -914,6 +935,69 @@ export function App() {
     onError: (e) => setSyncMessage(e instanceof Error ? e.message : String(e)),
   });
 
+  // Live sync progress: while a sync/test runs, poll the server for
+  // which stage it's in and tick an elapsed timer, so Brian can see
+  // it's working (and how long it's been) instead of a bare spinner
+  // that looks stuck. Library v18.
+  const syncBusy = syncMut.isPending || testSyncMut.isPending;
+  const [syncStartedAt, setSyncStartedAt] = useState<number | null>(null);
+  const [syncElapsed, setSyncElapsed] = useState(0);
+  useEffect(() => {
+    if (syncBusy) {
+      setSyncStartedAt((prev) => prev ?? Date.now());
+    } else {
+      setSyncStartedAt(null);
+      setSyncElapsed(0);
+    }
+  }, [syncBusy]);
+  useEffect(() => {
+    if (syncStartedAt == null) return;
+    const tick = () =>
+      setSyncElapsed(Math.floor((Date.now() - syncStartedAt) / 1000));
+    tick();
+    const timer = setInterval(tick, 500);
+    return () => clearInterval(timer);
+  }, [syncStartedAt]);
+  const syncProgress = useQuery({
+    queryKey: ["sync-progress"],
+    queryFn: () => api.getSyncProgress({}),
+    enabled: syncBusy,
+    refetchInterval: syncBusy ? 1000 : false,
+  });
+  const syncStage =
+    syncBusy &&
+    syncProgress.data?.stage &&
+    syncStartedAt != null &&
+    syncProgress.data.updatedAt >= syncStartedAt - 2000
+      ? syncProgress.data
+      : null;
+  const syncProgressBox = syncBusy ? (
+    <div
+      className="mt-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5"
+      role="status"
+      aria-live="polite"
+      aria-label="HubSpot sync progress"
+    >
+      <p className="text-sm font-extrabold">
+        {syncStage
+          ? `${syncStage.stage} — ${syncElapsed}s`
+          : `Syncing with HubSpot — ${syncElapsed}s`}
+      </p>
+      <p className="mt-0.5 text-sm text-[var(--dim)]">
+        {syncStage?.detail ?? "Starting…"}{" "}
+        It&apos;s working — don&apos;t refresh or tap Sync again. A full sync
+        usually takes a few seconds; if HubSpot doesn&apos;t answer, this
+        stops with a clear error instead of spinning.
+      </p>
+      <div
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--border)]"
+        aria-hidden
+      >
+        <div className="h-full w-1/3 animate-pulse rounded-full bg-[var(--accent)]" />
+      </div>
+    </div>
+  ) : null;
+
   const companies = useMemo(
     () => dialer.data?.companies ?? [],
     [dialer.data],
@@ -1014,6 +1098,12 @@ export function App() {
   // Bulk queue: dedupe by normalized email — same address exactly once,
   // even if several HubSpot companies share it. Not-emailed excludes an
   // address if ANY company sharing it was already emailed.
+  // Returned/undeliverable addresses (from Brian's inbox, restored on
+  // HubSpot sync from [dialer-bounced] tags) are excluded from EVERY
+  // Send All queue — not-emailed default, all-with-email, filtered,
+  // BCC and personalized alike. A shared address is out if any record
+  // sharing it bounced (the address itself is what's bounced). The
+  // companies stay on the call list untouched. Library v19.
   const dedupeByEmail = (list: Company[]) => {
     const seen = new Set<string>(); const out: Company[] = [];
     for (const c of list) {
@@ -1023,17 +1113,40 @@ export function App() {
     }
     return out;
   };
-  const withEmailList = useMemo(
+  const bouncedEmailSet = useMemo(
+    () => new Set((dialer.data?.bouncedEmails ?? []).map((e) => e.trim().toLowerCase())),
+    [dialer.data],
+  );
+  const excludeBounced = (list: Company[]) =>
+    list.filter((c) => {
+      const email = c.email.trim().toLowerCase();
+      return email.includes("@") && !bouncedEmailSet.has(email) && !c.emailBounced;
+    });
+  const dedupedWithEmailList = useMemo(
     () => dedupeByEmail(companies.filter((c) => c.email.trim().length > 3)),
     [companies],
+  );
+  const withEmailList = useMemo(
+    () => excludeBounced(dedupedWithEmailList),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dedupedWithEmailList, bouncedEmailSet],
+  );
+  // How many bounced addresses were actually kept out of the queue.
+  const bouncedExcludedList = useMemo(
+    () =>
+      dedupedWithEmailList
+        .map((c) => c.email.trim().toLowerCase())
+        .filter((email) => bouncedEmailSet.has(email)),
+    [dedupedWithEmailList, bouncedEmailSet],
   );
   const notEmailedList = useMemo(() => {
     const emailed = new Set(companies.filter((c) => c.emailCount > 0).map((c) => c.email.trim().toLowerCase()));
     return withEmailList.filter((c) => !emailed.has(c.email.trim().toLowerCase()));
   }, [withEmailList, companies]);
   const filteredWithEmailList = useMemo(
-    () => dedupeByEmail(filtered.filter((c) => c.email.trim().length > 3)),
-    [filtered],
+    () => excludeBounced(dedupeByEmail(filtered.filter((c) => c.email.trim().length > 3))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filtered, bouncedEmailSet],
   );
   const bulkList = useMemo(() => {
     if (bulkScope === "not_emailed") return notEmailedList;
@@ -1321,7 +1434,7 @@ export function App() {
                       aria-hidden
                     />
                     {syncMut.isPending
-                      ? "Syncing with HubSpot…"
+                      ? `Syncing with HubSpot… ${syncElapsed}s`
                       : "Sync HubSpot now"}
                   </button>
                   <button
@@ -1331,7 +1444,7 @@ export function App() {
                     className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-[var(--accent)] bg-[var(--surface)] px-4 py-3 text-base font-extrabold disabled:opacity-50"
                   >
                     {testSyncMut.isPending
-                      ? "Testing HubSpot sync…"
+                      ? `Testing HubSpot sync… ${syncElapsed}s`
                       : "Test HubSpot sync"}
                   </button>
                   {testMessage && (
@@ -1426,7 +1539,7 @@ export function App() {
                       aria-hidden
                     />
                     {tokenMut.isPending || syncMut.isPending
-                      ? "Saving & syncing…"
+                      ? `Saving & syncing… ${syncElapsed}s`
                       : "Save key & sync"}
                   </button>
                   <p className="mt-2 text-xs text-[var(--dim)]">
@@ -1436,7 +1549,8 @@ export function App() {
                   </p>
                 </>
               )}
-              {syncMessage && (
+              {syncProgressBox}
+              {syncMessage && !syncBusy && (
                 <p
                   className="mt-3 rounded-[var(--radius)] bg-[var(--bg)] px-3 py-2 text-sm font-semibold"
                   aria-live="polite"
@@ -1462,6 +1576,11 @@ export function App() {
                     It works through the whole list in order and keeps count as it goes, so you don&apos;t hunt practice by practice.
                     Gmail still has you hit Send in Gmail (it won&apos;t send in the background), so after that first send the run advances batch by batch / one by one from here.
                   </p>
+                  {bouncedExcludedList.length > 0 && (
+                    <p className="mt-2 text-xs text-[var(--dim)]">
+                      {bouncedExcludedList.length} returned/bounced address{bouncedExcludedList.length === 1 ? "" : "es"} excluded from Send All: {bouncedExcludedList.join(", ")}. Those practices are still on your call list — just no email to a dead address.
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <span className="rounded-full bg-[var(--text)] px-3 py-1 text-xs font-bold text-[var(--bg)]">

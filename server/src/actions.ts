@@ -51,6 +51,11 @@ const companyShape = z.object({
   lastEmailedAt: z.string().nullable(),
   queueEligible: z.boolean(),
   alreadyContacted: z.boolean(),
+  // True when this company's normalized email came back
+  // returned/undeliverable — excluded from every Send All queue (and
+  // the individual Email button warns), but the practice stays on the
+  // call list exactly as before.
+  emailBounced: z.boolean(),
 });
 
 const reminderShape = z.object({
@@ -68,6 +73,8 @@ const reminderShape = z.object({
 const dialerResponse = z.object({
   companies: z.array(companyShape),
   reminders: z.array(reminderShape),
+  // Normalized returned/undeliverable addresses excluded from Send All.
+  bouncedEmails: z.array(z.string()),
   stats: z.object({
     total: z.number(),
     remaining: z.number(),
@@ -91,6 +98,7 @@ const syncResponse = z.object({
   status: z.enum(["ok", "not_connected", "error"]),
   message: z.string(),
   upserted: z.number(),
+  bouncedExcluded: z.number(),
 });
 
 const testSyncResponse = z.object({
@@ -118,6 +126,156 @@ const OUTCOME_TO_STATUS: Record<
 
 function digits(phone: string): string {
   return phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+}
+
+function emailKey(email: string): string {
+  const e = email.trim().toLowerCase();
+  return e.includes("@") && !e.startsWith("@") && !e.endsWith("@") && !/\s/.test(e)
+    ? e
+    : "";
+}
+
+// Every HubSpot request gets a hard timeout. Without one, a single
+// hung connection left the dialer spinning on "Syncing…" forever with
+// no error and no way to know whether to wait or refresh (Dec 17,
+// 2026). Ported from Library v18.
+const HS_TIMEOUT_MS = 20_000;
+
+async function hsFetch(
+  input: string,
+  init: RequestInit = {},
+  timeoutMs: number = HS_TIMEOUT_MS,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError")) {
+      throw new Error(
+        `HubSpot didn't answer within ${Math.round(timeoutMs / 1000)} seconds, so the dialer stopped waiting instead of spinning forever. Nothing was lost — check your connection and tap Sync again.`,
+      );
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Runs async work over items with a small concurrency cap, so batched
+// HubSpot reads finish in a few round trips without tripping HubSpot's
+// rate limits (private apps allow roughly 100 requests per 10 seconds;
+// 3 in flight is comfortably under that). Library v18.
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  limit: number,
+  fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const index = next++;
+      const item = items[index] as T;
+      results[index] = await fn(item, index);
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, () => worker()),
+  );
+  return results;
+}
+
+function chunked<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+// Batch-reads associations (e.g. companies -> notes) 100 ids per
+// request, 3 requests in flight, instead of sequential chunk loops.
+// Library v18 (there note -> company; here the restore already walks
+// company -> notes/emails, so the same batching is applied that way).
+async function hubspotBatchAssociations(
+  token: string,
+  fromType: string,
+  toType: string,
+  ids: string[],
+): Promise<Map<string, string[]>> {
+  const byFromId = new Map<string, string[]>();
+  const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  await mapWithConcurrency(chunked(ids, 100), 3, async (chunk) => {
+    try {
+      const res = await hsFetch(
+        `https://api.hubapi.com/crm/v4/associations/${fromType}/${toType}/batch/read`,
+        { method: "POST", headers, body: JSON.stringify({ inputs: chunk.map((id) => ({ id })) }) },
+      );
+      if (!res.ok) { console.error(`[dialer] ${fromType}->${toType} assoc batch failed ${res.status}`); return; }
+      const body = (await res.json()) as { results?: Array<{ from?: { id: string }; to?: Array<{ toObjectId: number | string }> }> };
+      for (const r of body.results ?? []) {
+        if (r.from?.id && r.to?.length) byFromId.set(String(r.from.id), r.to.map((t) => String(t.toObjectId)));
+      }
+    } catch (err) { console.error(`[dialer] ${fromType}->${toType} assoc error`, err); }
+  });
+  return byFromId;
+}
+
+// Live sync progress, written to settings as the sync moves through
+// its stages so the page can poll and show Brian what it's doing
+// (stage + elapsed) instead of a bare spinner. Best-effort: a failed
+// progress write never fails the sync itself. Library v18.
+async function setSyncProgress(
+  ctx: Ctx,
+  stage: string,
+  detail: string,
+): Promise<void> {
+  try {
+    const db = ctx.db<typeof schema>();
+    const value = JSON.stringify({ stage, detail, updatedAt: Date.now() });
+    await db
+      .insert(schema.settings)
+      .values({ key: "hubspot_sync_progress", value })
+      .onConflictDoUpdate({ target: schema.settings.key, set: { value } });
+  } catch {
+    // Progress is cosmetic; ignore.
+  }
+}
+
+function stripNoteHtml(body: string): string {
+  return body
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Every [dialer-bounced:<email>:<ISO>] tag in a note body (usually
+// one). The email part carries no colon, so the first colon after the
+// address separates it from the ISO timestamp (which has its own).
+function parseBouncedTags(
+  rawBody: string,
+): Array<{ email: string; bouncedAt: number | null }> {
+  const body = stripNoteHtml(rawBody);
+  const out: Array<{ email: string; bouncedAt: number | null }> = [];
+  for (const m of body.matchAll(/\[dialer-bounced:([^\s:\]]+@[^\s:\]]+):([^\]]+)\]/g)) {
+    const email = emailKey(m[1] ?? "");
+    if (!email) continue;
+    const ts = Date.parse((m[2] ?? "").trim());
+    out.push({ email, bouncedAt: Number.isNaN(ts) ? null : ts });
+  }
+  return out;
+}
+
+async function getBouncedEmailSet(ctx: Ctx): Promise<Set<string>> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.bouncedEmails);
+  return new Set(rows.map((r) => r.email));
 }
 
 // --- Practice identity grouping (duplicate-proof queue) ---
@@ -261,7 +419,7 @@ async function hubspotPushCompany(
   },
 ): Promise<string | null> {
   try {
-    const res = await fetch("https://api.hubapi.com/crm/v3/objects/companies", {
+    const res = await hsFetch("https://api.hubapi.com/crm/v3/objects/companies", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -294,7 +452,7 @@ async function hubspotFindCompanyId(
   // Fallback for a company logged before its first HubSpot sync set
   // hubspot_id: find it in HubSpot by name, confirm by phone digits.
   try {
-    const res = await fetch(
+    const res = await hsFetch(
       "https://api.hubapi.com/crm/v3/objects/companies/search",
       {
         method: "POST",
@@ -360,7 +518,7 @@ async function hubspotPushCallNote(
       `Cold call logged from the dialer — outcome: ${outcome}` +
       (note ? ` — ${note}` : "") +
       (status ? ` [dialer-status:${status}]` : "");
-    const res = await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
+    const res = await hsFetch("https://api.hubapi.com/crm/v3/objects/notes", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -524,7 +682,7 @@ async function hubspotPushEmailNote(
   const comp = (await db2.select({ email: schema.companies.email }).from(schema.companies)
     .where(eq(schema.companies.id, companyId)).limit(1))[0];
   try {
-    const res = await fetch("https://api.hubapi.com/crm/v3/objects/emails", {
+    const res = await hsFetch("https://api.hubapi.com/crm/v3/objects/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify(emailEngagementInput(hsId, subject, body, comp?.email ?? "", sentAtMs)),
@@ -536,7 +694,7 @@ async function hubspotPushEmailNote(
     console.error("[dialer] HubSpot email engagement push error:", err);
   }
   try {
-    const noteRes = await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
+    const noteRes = await hsFetch("https://api.hubapi.com/crm/v3/objects/notes", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -582,7 +740,7 @@ async function hubspotPushBulkEmailNotes(
   for (let i = 0; i < inputs.length; i += 100) {
     const chunk = inputs.slice(i, i + 100);
     try {
-      const res = await fetch("https://api.hubapi.com/crm/v3/objects/emails/batch/create", {
+      const res = await hsFetch("https://api.hubapi.com/crm/v3/objects/emails/batch/create", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ inputs: chunk }),
@@ -593,7 +751,7 @@ async function hubspotPushBulkEmailNotes(
       }
       const body = (await res.json()) as { results?: unknown[] };
       noted += body.results?.length ?? chunk.length;
-      const noteRes = await fetch("https://api.hubapi.com/crm/v3/objects/notes/batch/create", {
+      const noteRes = await hsFetch("https://api.hubapi.com/crm/v3/objects/notes/batch/create", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ inputs: noteInputs.slice(i, i + 100) }),
@@ -624,39 +782,37 @@ async function hubspotPushReminderState(
 // already-called prospects returning to the to-call queue after an update.
 async function hubspotRestoreFromNotes(
   ctx: Ctx, token: string,
-): Promise<{ statuses: number; reminders: number; emails: number }> {
+): Promise<{ statuses: number; reminders: number; emails: number; bouncedExcluded: number }> {
   const db = ctx.db<typeof schema>();
   const rows = await db.select().from(schema.companies);
   const withHs = rows.filter((r) => r.hubspotId);
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
   let statuses = 0, remindersMade = 0, emailsMade = 0;
-  // Batch associations companies -> notes, 100 at a time.
-  const noteIdsByCompany = new Map<string, string[]>();
-  for (let i = 0; i < withHs.length; i += 100) {
-    const chunk = withHs.slice(i, i + 100);
-    try {
-      const res = await fetch("https://api.hubapi.com/crm/v4/associations/companies/notes/batch/read", {
-        method: "POST", headers,
-        body: JSON.stringify({ inputs: chunk.map((c) => ({ id: c.hubspotId })) }),
-      });
-      if (!res.ok) { console.error(`[dialer] notes assoc batch failed ${res.status}`); continue; }
-      const body = (await res.json()) as { results?: Array<{ from?: { id: string }; to?: Array<{ toObjectId: number | string }> }> };
-      for (const r of body.results ?? []) {
-        if (r.from?.id && r.to?.length) noteIdsByCompany.set(String(r.from.id), r.to.map((t) => String(t.toObjectId)));
-      }
-    } catch (err) { console.error("[dialer] notes assoc error", err); }
-  }
+  await setSyncProgress(
+    ctx,
+    "Restoring your history",
+    "Reading your dialer notes back from HubSpot…",
+  );
+  // Batch associations companies -> notes: 100 ids per request, 3 in
+  // flight (Library v18), instead of sequential chunk loops.
+  const noteIdsByCompany = await hubspotBatchAssociations(
+    token, "companies", "notes",
+    withHs.map((c) => c.hubspotId as string),
+  );
   const allNoteIds = [...new Set([...noteIdsByCompany.values()].flat())];
-  
+  await setSyncProgress(
+    ctx,
+    "Restoring your history",
+    `Matching ${allNoteIds.length} dialer note${allNoteIds.length === 1 ? "" : "s"} to practices…`,
+  );
   const notesById = new Map<string, { body: string; ts: number }>();
-  for (let i = 0; i < allNoteIds.length; i += 100) {
-    const chunk = allNoteIds.slice(i, i + 100);
+  await mapWithConcurrency(chunked(allNoteIds, 100), 3, async (chunk) => {
     try {
-      const res = await fetch("https://api.hubapi.com/crm/v3/objects/notes/batch/read", {
+      const res = await hsFetch("https://api.hubapi.com/crm/v3/objects/notes/batch/read", {
         method: "POST", headers,
         body: JSON.stringify({ properties: ["hs_note_body", "hs_timestamp"], inputs: chunk.map((id) => ({ id })) }),
       });
-      if (!res.ok) { console.error(`[dialer] notes batch read failed ${res.status}`); continue; }
+      if (!res.ok) { console.error(`[dialer] notes batch read failed ${res.status}`); return; }
       const body = (await res.json()) as { results?: Array<{ id: string; properties?: Record<string, string | null> }> };
       for (const n of body.results ?? []) {
         notesById.set(String(n.id), {
@@ -665,33 +821,93 @@ async function hubspotRestoreFromNotes(
         });
       }
     } catch (err) { console.error("[dialer] notes read error", err); }
+  });
+  // Returned/undeliverable addresses: persist every
+  // [dialer-bounced:<email>:<ISO>] tag found (scanned straight off the
+  // note bodies, so a bounce still lands even if its company
+  // association didn't resolve). Upsert by normalized email — a
+  // re-sync refreshes the same rows, never duplicates, and the
+  // exclusion survives redeploys because HubSpot carries the tags.
+  // Companies are NOT deleted or pulled from the call queue; only
+  // Send All excludes these addresses. Library v19.
+  const companyHsIdByNoteId = new Map<string, string>();
+  for (const [hsId, noteIds] of noteIdsByCompany) {
+    for (const noteId of noteIds) companyHsIdByNoteId.set(noteId, hsId);
   }
-  // Email engagements (full copies) are the other restore source.
-  const emailIdsByCompany = new Map<string, string[]>();
-  for (let i = 0; i < withHs.length; i += 100) {
-    const chunk = withHs.slice(i, i + 100);
-    try {
-      const res = await fetch("https://api.hubapi.com/crm/v4/associations/companies/emails/batch/read", {
+  // Also search HubSpot directly for [dialer-bounced:…] notes
+  // (tokenized on "bounced", as in Library v19), so an exclusion
+  // restores even if its note isn't associated to a company this
+  // copy has linked yet.
+  const searchedBouncedNotes = new Map<string, string>();
+  try {
+    let after: string | undefined;
+    for (let page = 0; page < 20; page++) {
+      const res = await hsFetch("https://api.hubapi.com/crm/v3/objects/notes/search", {
         method: "POST", headers,
-        body: JSON.stringify({ inputs: chunk.map((c) => ({ id: c.hubspotId })) }),
+        body: JSON.stringify({
+          filterGroups: [{ filters: [{ propertyName: "hs_note_body", operator: "CONTAINS_TOKEN", value: "bounced" }] }],
+          properties: ["hs_note_body"],
+          limit: 100,
+          ...(after ? { after } : {}),
+        }),
       });
-      if (!res.ok) { console.error(`[dialer] emails assoc batch failed ${res.status}`); continue; }
-      const body = (await res.json()) as { results?: Array<{ from?: { id: string }; to?: Array<{ toObjectId: number | string }> }> };
-      for (const r of body.results ?? []) {
-        if (r.from?.id && r.to?.length) emailIdsByCompany.set(String(r.from.id), r.to.map((t) => String(t.toObjectId)));
+      if (!res.ok) { console.error(`[dialer] bounced notes search failed ${res.status}`); break; }
+      const body = (await res.json()) as {
+        results?: Array<{ id: string; properties?: Record<string, string | null> }>;
+        paging?: { next?: { after?: string } };
+      };
+      for (const n of body.results ?? []) {
+        const noteBody = n.properties?.hs_note_body ?? "";
+        if (noteBody.includes("dialer-bounced:")) searchedBouncedNotes.set(String(n.id), noteBody);
       }
-    } catch (err) { console.error("[dialer] emails assoc error", err); }
+      after = body.paging?.next?.after;
+      if (!after) break;
+    }
+  } catch (err) { console.error("[dialer] bounced notes search error", err); }
+  const bounceNow = Date.now();
+  const bouncedNoteBodies = new Map<string, string>([
+    ...[...notesById].map(([id, n]) => [id, n.body] as [string, string]),
+    ...searchedBouncedNotes,
+  ]);
+  for (const [noteId, noteBody] of bouncedNoteBodies) {
+    const note = { body: noteBody };
+    for (const tag of parseBouncedTags(note.body)) {
+      await db
+        .insert(schema.bouncedEmails)
+        .values({
+          email: tag.email,
+          bouncedAt: tag.bouncedAt,
+          hubspotCompanyId: companyHsIdByNoteId.get(noteId) ?? null,
+          hubspotNoteId: noteId,
+          createdAt: bounceNow,
+          updatedAt: bounceNow,
+        })
+        .onConflictDoUpdate({
+          target: schema.bouncedEmails.email,
+          set: {
+            ...(tag.bouncedAt != null ? { bouncedAt: tag.bouncedAt } : {}),
+            hubspotCompanyId: companyHsIdByNoteId.get(noteId) ?? null,
+            hubspotNoteId: noteId,
+            updatedAt: bounceNow,
+          },
+        });
+    }
   }
+  const bouncedExcluded = (await db.select().from(schema.bouncedEmails)).length;
+  // Email engagements (full copies) are the other restore source.
+  const emailIdsByCompany = await hubspotBatchAssociations(
+    token, "companies", "emails",
+    withHs.map((c) => c.hubspotId as string),
+  );
   const allEmailIds = [...new Set([...emailIdsByCompany.values()].flat())];
   const emailsById = new Map<string, { subject: string; text: string; ts: number }>();
-  for (let i = 0; i < allEmailIds.length; i += 100) {
-    const chunk = allEmailIds.slice(i, i + 100);
+  await mapWithConcurrency(chunked(allEmailIds, 100), 3, async (chunk) => {
     try {
-      const res = await fetch("https://api.hubapi.com/crm/v3/objects/emails/batch/read", {
+      const res = await hsFetch("https://api.hubapi.com/crm/v3/objects/emails/batch/read", {
         method: "POST", headers,
         body: JSON.stringify({ properties: ["hs_email_subject", "hs_email_text", "hs_timestamp"], inputs: chunk.map((id) => ({ id })) }),
       });
-      if (!res.ok) { console.error(`[dialer] emails batch read failed ${res.status}`); continue; }
+      if (!res.ok) { console.error(`[dialer] emails batch read failed ${res.status}`); return; }
       const body = (await res.json()) as { results?: Array<{ id: string; properties?: Record<string, string | null> }> };
       for (const n of body.results ?? []) {
         emailsById.set(String(n.id), {
@@ -701,7 +917,7 @@ async function hubspotRestoreFromNotes(
         });
       }
     } catch (err) { console.error("[dialer] emails read error", err); }
-  }
+  });
   const existingLogs = await db.select().from(schema.callLogs);
   const existingReminders = await db.select().from(schema.reminders).where(isNull(schema.reminders.doneAt));
   const existingEmailLogs = await db.select().from(schema.emailLogs);
@@ -709,7 +925,13 @@ async function hubspotRestoreFromNotes(
     const ids = noteIdsByCompany.get(company.hubspotId as string) ?? [];
     const notes = ids.map((id) => notesById.get(id)).filter(Boolean)
       .sort((a, b) => (a!.ts - b!.ts)) as { body: string; ts: number }[];
-    const dialerNotes = notes.filter((n) => /Cold call logged from the dialer|Email logged from the dialer|dialer-status:|dialer-callback:|dialer-reminder-done|dialer-emailed:|outcome:\s*emailed/.test(n.body));
+    const dialerNotes = notes.filter((n) =>
+      /Cold call logged from the dialer|Email logged from the dialer|dialer-status:|dialer-callback:|dialer-reminder-done|dialer-emailed:|outcome:\s*emailed/.test(n.body) &&
+      // A pure [dialer-bounced:…] note only excludes the address from
+      // Send All (persisted above); it never moves call status,
+      // reminders, or email history.
+      !(parseBouncedTags(n.body).length > 0 &&
+        !/\[dialer-(status|callback|emailed):/.test(n.body)));
     const engagementIds = emailIdsByCompany.get(company.hubspotId as string) ?? [];
     if (dialerNotes.length === 0 && engagementIds.length === 0) continue;
     // Latest outcome/status
@@ -808,7 +1030,7 @@ async function hubspotRestoreFromNotes(
       }
     }
   }
-  return { statuses, reminders: remindersMade, emails: emailsMade };
+  return { statuses, reminders: remindersMade, emails: emailsMade, bouncedExcluded };
 }
 
 async function getSetting(ctx: Ctx, key: string): Promise<string | null> {
@@ -908,6 +1130,11 @@ export const Actions = {
         (l) => l.createdAt >= startOfToday.getTime(),
       ).length;
 
+      const bouncedRows = await db
+        .select()
+        .from(schema.bouncedEmails)
+        .orderBy(asc(schema.bouncedEmails.email));
+      const bouncedEmailSet = new Set(bouncedRows.map((b) => b.email));
       const token = await getSetting(ctx, "hubspot_token");
       const lastSynced = await getSetting(ctx, "hubspot_last_synced_at");
       const reminderRows = await db.select().from(schema.reminders)
@@ -933,6 +1160,7 @@ export const Actions = {
       }
 
       return {
+        bouncedEmails: bouncedRows.map((b) => b.email),
         reminders: reminderRows.flatMap((r) => {
           const c = companyById.get(r.companyId);
           return c ? [{
@@ -966,6 +1194,7 @@ export const Actions = {
             : null,
           queueEligible: queueEligible.has(r.id),
           alreadyContacted: alreadyContacted.has(r.id),
+          emailBounced: bouncedEmailSet.has(emailKey(r.email)),
         })),
         stats: {
           total: rows.length,
@@ -1195,6 +1424,43 @@ export const Actions = {
     },
   }),
 
+  seedBouncedEmails: defineAction({
+    description:
+      "Records the three returned/undeliverable Dental Supply USA addresses found in Brian's inbox on Thu Dec 17, 2026 (records@secure.underthesea2thdr.com — hard failure; info@alipazfamilydentistry.com and info@kimballortho.com — repeated delivery-delay/timeout notices) so Send All excludes them right away. Idempotent upsert; HubSpot [dialer-bounced] note tags re-restore the same exclusions on every sync after a redeploy. Companies stay on the call list.",
+    request: z.object({}),
+    response: z.object({ seeded: z.number(), total: z.number() }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const now = Date.now();
+      const seeds = [
+        "records@secure.underthesea2thdr.com",
+        "info@alipazfamilydentistry.com",
+        "info@kimballortho.com",
+      ];
+      let seeded = 0;
+      for (const seed of seeds) {
+        const existing = await db
+          .select()
+          .from(schema.bouncedEmails)
+          .where(eq(schema.bouncedEmails.email, seed))
+          .limit(1);
+        if (existing.length > 0) continue;
+        await db.insert(schema.bouncedEmails).values({
+          email: seed,
+          bouncedAt: null,
+          hubspotCompanyId: null,
+          hubspotNoteId: null,
+          createdAt: now,
+          updatedAt: now,
+        });
+        seeded++;
+      }
+      const all = await db.select().from(schema.bouncedEmails);
+      if (seeded > 0) ctx.invalidateQueries();
+      return { seeded, total: all.length };
+    },
+  }),
+
   logEmail: defineAction({
     description:
       "Logs that Brian opened a Gmail compose to email a company from the dialer, so the practice shows an emailed count and last-emailed time.",
@@ -1207,6 +1473,20 @@ export const Actions = {
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
       const now = Date.now();
+      const bouncedSet = await getBouncedEmailSet(ctx);
+      if (bouncedSet.size > 0) {
+        const rows = await db
+          .select()
+          .from(schema.companies)
+          .where(eq(schema.companies.id, args.companyId))
+          .limit(1);
+        const company = rows[0];
+        if (company && bouncedSet.has(emailKey(company.email))) {
+          throw new Error(
+            `${company.email} came back returned/undeliverable, so it's excluded from email — call ${company.name} instead.`,
+          );
+        }
+      }
       await db.insert(schema.emailLogs).values({
         companyId: args.companyId,
         subject: args.subject,
@@ -1235,9 +1515,20 @@ export const Actions = {
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const now = Date.now();
+      // Returned/undeliverable addresses never get logged as emailed,
+      // even if a stale queue somehow included one.
+      const bouncedSet = await getBouncedEmailSet(ctx);
+      let companyIds = args.companyIds;
+      if (bouncedSet.size > 0) {
+        const rows = await db.select().from(schema.companies);
+        const bouncedIds = new Set(
+          rows.filter((r) => bouncedSet.has(emailKey(r.email))).map((r) => r.id),
+        );
+        companyIds = companyIds.filter((id) => !bouncedIds.has(id));
+      }
       let logged = 0;
       // Insert in small chunks to keep each statement light.
-      for (const companyId of args.companyIds) {
+      for (const companyId of companyIds) {
         await db.insert(schema.emailLogs).values({
           companyId,
           subject: args.subject,
@@ -1250,7 +1541,7 @@ export const Actions = {
       let hubspotNoted = 0;
       const token = await getSetting(ctx, "hubspot_token");
       if (token) {
-        hubspotNoted = await hubspotPushBulkEmailNotes(ctx, token, args.companyIds, args.subject, now, args.body);
+        hubspotNoted = await hubspotPushBulkEmailNotes(ctx, token, companyIds, args.subject, now, args.body);
       }
       ctx.invalidateQueries();
       return { logged, hubspotNoted };
@@ -1550,7 +1841,7 @@ export const Actions = {
 
   syncHubSpot: defineAction({
     description:
-      "Pulls companies from Brian's HubSpot via the CRM API using his saved private-app token and upserts them into the call list. Reports not_connected when no token is saved.",
+      "Pulls companies from Brian's HubSpot via the CRM API using his saved private-app token and upserts them into the call list, then restores where he left off from the dialer notes in HubSpot — called status, call logs, callback reminders, email logs, and returned-address exclusions from [dialer-bounced] notes (excluded from Send All only, companies stay callable). Reports not_connected when no token is saved.",
     request: z.object({}),
     response: syncResponse,
     async handler(ctx): Promise<z.infer<typeof syncResponse>> {
@@ -1561,10 +1852,17 @@ export const Actions = {
           message:
             "No HubSpot token saved yet. Paste a private-app token above to turn on live sync.",
           upserted: 0,
+          bouncedExcluded: 0,
         };
       }
       const db = ctx.db<typeof schema>();
+      const syncStartedAt = Date.now();
       try {
+        await setSyncProgress(
+          ctx,
+          "Pulling companies",
+          "Asking HubSpot for your companies…",
+        );
         // Mutable local list: maps/scores update as rows merge/insert
         // during this sync, so duplicate seed/HubSpot variants never
         // stale-match or rename the wrong row (Moran/Wright bug: a
@@ -1575,6 +1873,13 @@ export const Actions = {
         let after: string | undefined;
         let upserted = 0;
         for (let page = 0; page < 25; page++) {
+          await setSyncProgress(
+            ctx,
+            "Pulling companies",
+            upserted > 0
+              ? `Pulled ${upserted} companies from HubSpot so far…`
+              : "Asking HubSpot for your companies…",
+          );
           const url = new URL(
             "https://api.hubapi.com/crm/v3/objects/companies",
           );
@@ -1584,14 +1889,18 @@ export const Actions = {
           );
           url.searchParams.set("limit", "100");
           if (after) url.searchParams.set("after", after);
-          const res = await fetch(url.toString(), {
+          // hsFetch carries the timeout, so a hung HubSpot connection
+          // errors clearly instead of spinning forever.
+          const res = await hsFetch(url.toString(), {
             headers: { Authorization: `Bearer ${token}` },
-          });
+          }, 30_000);
           if (!res.ok) {
+            await setSyncProgress(ctx, "", "");
             return {
               status: "error" as const,
               message: `HubSpot said ${res.status} ${res.statusText}. Check the token and its company read scope, then try again.`,
               upserted,
+              bouncedExcluded: 0,
             };
           }
           const body = (await res.json()) as {
@@ -1648,9 +1957,24 @@ export const Actions = {
                 zip: fields.zip || match.zip,
                 email: fields.email || match.email,
               };
-              await db.update(schema.companies).set(merged)
-                .where(eq(schema.companies.id, match.id));
-              Object.assign(match, merged);
+              // Skip the database write when HubSpot's copy already
+              // matches what's stored — on a routine re-sync that's
+              // nearly all companies, and hundreds of sequential
+              // updates were a big part of why sync felt stuck.
+              const changed =
+                match.hubspotId !== merged.hubspotId ||
+                match.name !== merged.name ||
+                match.phone !== merged.phone ||
+                match.address !== merged.address ||
+                match.city !== merged.city ||
+                match.state !== merged.state ||
+                match.zip !== merged.zip ||
+                match.email !== merged.email;
+              if (changed) {
+                await db.update(schema.companies).set(merged)
+                  .where(eq(schema.companies.id, match.id));
+                Object.assign(match, merged);
+              }
             } else {
               const inserted = await db.insert(schema.companies).values({
                 ...fields,
@@ -1677,16 +2001,28 @@ export const Actions = {
             set: { value: stamp },
           });
         ctx.invalidateQueries();
+        await setSyncProgress(ctx, "", "");
+        const syncSeconds = Math.max(
+          1,
+          Math.round((Date.now() - syncStartedAt) / 1000),
+        );
+        const bouncePart =
+          restored.bouncedExcluded > 0
+            ? ` ${restored.bouncedExcluded} returned/bounced address${restored.bouncedExcluded === 1 ? "" : "es"} excluded from Send All.`
+            : "";
         return {
           status: "ok" as const,
-          message: `Synced ${upserted} companies from HubSpot. Restored called status for ${restored.statuses} companies, ${restored.reminders} callback reminders, and ${restored.emails} email logs from HubSpot notes — already-called prospects stay out of the to-call queue and emailed history comes back too.`,
+          message: `Synced ${upserted} companies from HubSpot in ${syncSeconds}s. Restored called status for ${restored.statuses} companies, ${restored.reminders} callback reminders, and ${restored.emails} email logs from HubSpot notes — already-called prospects stay out of the to-call queue and emailed history comes back too.${bouncePart}`,
           upserted,
+          bouncedExcluded: restored.bouncedExcluded,
         };
       } catch (err) {
+        await setSyncProgress(ctx, "", "");
         return {
           status: "error" as const,
-          message: `Couldn't reach HubSpot: ${err instanceof Error ? err.message : String(err)}`,
+          message: `Sync stopped early: ${err instanceof Error ? err.message : String(err)} Nothing was lost — tap Sync again and it picks up from HubSpot.`,
           upserted: 0,
+          bouncedExcluded: 0,
         };
       }
     },
@@ -1714,6 +2050,7 @@ export const Actions = {
         "Content-Type": "application/json",
       };
       try {
+        await setSyncProgress(ctx, "Testing HubSpot sync", "Checking your key and counting companies in HubSpot…");
         // 1) Key valid + company count in HubSpot.
         let after: string | undefined;
         let count = 0;
@@ -1722,8 +2059,9 @@ export const Actions = {
           url.searchParams.set("properties", "name");
           url.searchParams.set("limit", "100");
           if (after) url.searchParams.set("after", after);
-          const res = await fetch(url.toString(), { headers });
+          const res = await hsFetch(url.toString(), { headers }, 30_000);
           if (!res.ok) {
+            await setSyncProgress(ctx, "", "");
             return {
               status: "error" as const,
               message: `FAIL — HubSpot rejected the key (${res.status}). Re-paste the full key and check Companies read/write scope.`,
@@ -1740,10 +2078,11 @@ export const Actions = {
           after = body.paging?.next?.after;
           if (!after) break;
         }
+        await setSyncProgress(ctx, "Testing HubSpot sync", `Key works — ${count} companies in HubSpot. Proving the note-push path with a test note that deletes itself…`);
         // 2) Note-push path: create an UNASSOCIATED test note, delete it.
         let noteTest: "passed" | "failed" = "failed";
         let noteDetail = "";
-        const createRes = await fetch(
+        const createRes = await hsFetch(
           "https://api.hubapi.com/crm/v3/objects/notes",
           {
             method: "POST",
@@ -1760,7 +2099,7 @@ export const Actions = {
         if (createRes.ok) {
           const created = (await createRes.json()) as { id?: string };
           if (created.id) {
-            const delRes = await fetch(
+            const delRes = await hsFetch(
               `https://api.hubapi.com/crm/v3/objects/notes/${created.id}`,
               { method: "DELETE", headers },
             );
@@ -1773,6 +2112,7 @@ export const Actions = {
         } else {
           noteDetail = ` HubSpot rejected the test note (${createRes.status}).`;
         }
+        await setSyncProgress(ctx, "", "");
         const synced = lastSyncedAt
           ? ` Last synced ${new Date(lastSyncedAt).toLocaleString()}.`
           : " Not synced yet — tap Sync HubSpot now.";
@@ -1787,6 +2127,7 @@ export const Actions = {
           lastSyncedAt,
         };
       } catch (err) {
+        await setSyncProgress(ctx, "", "");
         return {
           status: "error" as const,
           message: `FAIL — couldn't reach HubSpot: ${err instanceof Error ? err.message : String(err)}`,
@@ -1794,6 +2135,34 @@ export const Actions = {
           noteTest: "skipped" as const,
           lastSyncedAt,
         };
+      }
+    },
+  }),
+  getSyncProgress: defineAction({
+    description:
+      "Reports which stage a running HubSpot sync or sync test is in, so the page can show live progress and elapsed time instead of a bare spinner.",
+    request: z.object({}),
+    response: z.object({
+      stage: z.string(),
+      detail: z.string(),
+      updatedAt: z.number(),
+    }),
+    async handler(ctx) {
+      const raw = await getSetting(ctx, "hubspot_sync_progress");
+      if (!raw) return { stage: "", detail: "", updatedAt: 0 };
+      try {
+        const parsed = JSON.parse(raw) as {
+          stage?: unknown;
+          detail?: unknown;
+          updatedAt?: unknown;
+        };
+        return {
+          stage: typeof parsed.stage === "string" ? parsed.stage : "",
+          detail: typeof parsed.detail === "string" ? parsed.detail : "",
+          updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : 0,
+        };
+      } catch {
+        return { stage: "", detail: "", updatedAt: 0 };
       }
     },
   }),
