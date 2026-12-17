@@ -1463,7 +1463,7 @@ export const Actions = {
           );
           url.searchParams.set(
             "properties",
-            "name,phone,city,state,zip,address,domain",
+            "name,phone,city,state,zip,address,domain,email",
           );
           url.searchParams.set("limit", "100");
           if (after) url.searchParams.set("after", after);
@@ -1498,7 +1498,7 @@ export const Actions = {
               city: (p.city ?? "").trim(),
               state: (p.state ?? "").trim(),
               zip: (p.zip ?? "").trim(),
-              email: "",
+              email: (p.email ?? "").trim().toLowerCase(),
             };
             const match =
               byHubspotId.get(item.id) ?? byPhone.get(digits(phone));
@@ -1513,6 +1513,7 @@ export const Actions = {
                   city: fields.city || match.city,
                   state: fields.state || match.state,
                   zip: fields.zip || match.zip,
+                  email: fields.email || match.email,
                 })
                 .where(eq(schema.companies.id, match.id));
             } else {

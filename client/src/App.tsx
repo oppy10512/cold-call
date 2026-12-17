@@ -721,7 +721,7 @@ export function App() {
   // --- Send-all email state ---
   const [showBulk, setShowBulk] = useState(false);
   const [bulkMode, setBulkMode] = useState<"bcc" | "personal">("bcc");
-  const [bulkScope, setBulkScope] = useState<"all" | "not_emailed" | "filtered">("all");
+  const [bulkScope, setBulkScope] = useState<"all" | "not_emailed" | "filtered">("not_emailed");
   const [bulkSubject, setBulkSubject] = useState(() => bulkEmailSubject());
   const [bulkBody, setBulkBody] = useState(() => bulkEmailBody());
   const [bulkBccBatch, setBulkBccBatch] = useState(0);
@@ -970,16 +970,28 @@ export function App() {
   }, [dueReminders.map((r) => r.id).join(",")]);
 
   // --- Send-all computations ---
+  // Bulk queue: dedupe by normalized email — same address exactly once,
+  // even if several HubSpot companies share it. Not-emailed excludes an
+  // address if ANY company sharing it was already emailed.
+  const dedupeByEmail = (list: Company[]) => {
+    const seen = new Set<string>(); const out: Company[] = [];
+    for (const c of list) {
+      const e = c.email.trim().toLowerCase();
+      if (!e.includes("@") || seen.has(e)) continue;
+      seen.add(e); out.push(c);
+    }
+    return out;
+  };
   const withEmailList = useMemo(
-    () => companies.filter((c) => c.email.trim().length > 3),
+    () => dedupeByEmail(companies.filter((c) => c.email.trim().length > 3)),
     [companies],
   );
-  const notEmailedList = useMemo(
-    () => withEmailList.filter((c) => c.emailCount === 0),
-    [withEmailList],
-  );
+  const notEmailedList = useMemo(() => {
+    const emailed = new Set(companies.filter((c) => c.emailCount > 0).map((c) => c.email.trim().toLowerCase()));
+    return withEmailList.filter((c) => !emailed.has(c.email.trim().toLowerCase()));
+  }, [withEmailList, companies]);
   const filteredWithEmailList = useMemo(
-    () => filtered.filter((c) => c.email.trim().length > 3),
+    () => dedupeByEmail(filtered.filter((c) => c.email.trim().length > 3)),
     [filtered],
   );
   const bulkList = useMemo(() => {
@@ -1005,10 +1017,10 @@ export function App() {
   // in-panel batch/practice button would. Gmail still needs Brian to hit
   // Send there; the run then continues from the next batch/practice.
   const startBulkRunAll = () => {
-    const list = withEmailList;
+    const list = notEmailedList;
     const mode = bulkMode;
     setShowBulk(true);
-    setBulkScope("all");
+    setBulkScope("not_emailed");
     setBulkStarted(true);
     if (list.length === 0) {
       setBulkBccBatch(0);
@@ -1434,14 +1446,14 @@ export function App() {
                     <Send className="h-6 w-6" aria-hidden /> Send all email — bulk run
                   </h2>
                   <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
-                    One tap starts the run: it queues <strong className="text-[var(--text)]">every practice with an email — all {withEmailList.length}</strong> — and immediately opens Gmail for the first batch (or the first practice, in personalized mode).
+                    One tap starts the run: it queues <strong className="text-[var(--text)]">every not-yet-emailed unique email — {notEmailedList.length}, no duplicates</strong> — and immediately opens Gmail for the first batch (or the first practice, in personalized mode).
                     It works through the whole list in order and keeps count as it goes, so you don&apos;t hunt practice by practice.
                     Gmail still has you hit Send in Gmail (it won&apos;t send in the background), so after that first send the run advances batch by batch / one by one from here.
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <span className="rounded-full bg-[var(--text)] px-3 py-1 text-xs font-bold text-[var(--bg)]">
-                    {withEmailList.length} queued · all with email
+                    {notEmailedList.length} queued · not emailed yet · no duplicates
                   </span>
                   {bulkStarted && (
                     <span className="rounded-full bg-[var(--go)] px-3 py-1 text-xs font-bold text-white" aria-live="polite">
@@ -1455,10 +1467,10 @@ export function App() {
                 <button
                   type="button"
                   onClick={startBulkRunAll}
-                  aria-label={`Start bulk email run for all ${withEmailList.length} practices with an email`}
+                  aria-label={`Start bulk email run for ${notEmailedList.length} not-yet-emailed unique addresses, no duplicates`}
                   className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-4 text-lg font-extrabold text-[var(--on-accent)] active:opacity-90"
                 >
-                  <Mail className="h-6 w-6" aria-hidden /> Send All — start bulk run for all {withEmailList.length}
+                  <Mail className="h-6 w-6" aria-hidden /> Send All — {notEmailedList.length} not emailed yet
                 </button>
               ) : (
                 <div className="mt-4">
@@ -1488,8 +1500,8 @@ export function App() {
                   <p className="mt-4 text-sm font-bold">Queue for this run</p>
                   <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Choose who to email in this bulk run">
                     {([
-                      ["all", `All with email — all ${withEmailList.length} (default bulk run)`],
-                      ["not_emailed", `Only not emailed yet (${notEmailedList.length})`],
+                      ["all", `All with email — ${withEmailList.length} unique (includes already emailed)`],
+                      ["not_emailed", `Only not emailed yet — ${notEmailedList.length} unique, no duplicates (default)`],
                       ["filtered", `Filtered list only (${filteredWithEmailList.length})`],
                     ] as const).map(([value, label]) => (
                       <button
@@ -1503,7 +1515,7 @@ export function App() {
                       </button>
                     ))}
                   </div>
-                  <p className="mt-1 text-xs text-[var(--dim)]">Leave it on “All with email” to run the full {withEmailList.length} in one go, like you asked.</p>
+                  <p className="mt-1 text-xs text-[var(--dim)]">Default is not-emailed only, deduped by email — nobody gets it twice.</p>
 
                   {/* Mode */}
                   <p className="mt-4 text-sm font-bold">How do you want to send?</p>
@@ -2063,10 +2075,10 @@ export function App() {
                   <a
                     href="#send-all-panel"
                     onClick={startBulkRunAll}
-                    aria-label={`Start bulk email run for all ${withEmailList.length} practices with an email`}
+                    aria-label={`Start bulk email run for ${notEmailedList.length} not-yet-emailed unique addresses, no duplicates`}
                     className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1.5 text-sm font-bold text-[var(--on-accent)]"
                   >
-                    <Send className="h-4 w-4" aria-hidden /> Send All — bulk run ({withEmailList.length})
+                    <Send className="h-4 w-4" aria-hidden /> Send All — bulk run ({notEmailedList.length} not emailed)
                   </a>
                   <button
                     type="button"
