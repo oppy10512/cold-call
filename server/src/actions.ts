@@ -355,20 +355,18 @@ async function hubspotPushOutcome(
 // but cannot READ them back (403, needs sales-email-read), so each send
 // ALSO writes the tagged note — notes are readable and are what Sync
 // restores emailed status from. Copy for Brian, tag for the dialer.
-function emailNoteBody(subject: string, sentAtMs: number): string {
-  const cleanSubject = subject.replace(/[\[\]]/g, "").trim();
-  return (
-    `Email logged from the dialer — emailed via Gmail` +
-    (cleanSubject ? ` — subject: ${cleanSubject}` : "") +
-    ` [dialer-emailed:${new Date(sentAtMs).toISOString()}]`
-  );
-}
+const CATALOG_ATTACHMENTS = [
+  "Dental Supply USA sp - AlloBone Plus Special Pricing.pdf",
+  "Dental Supply USA Catalog full 2026.pdf",
+  "Implant-catalog.pdf",
+];
 
 function emailCopyText(subject: string, body: string, recipient: string, sentAtMs: number): string {
   return [
     `To: ${recipient}`,
     `Subject: ${subject}`,
     `Date: ${new Date(sentAtMs).toISOString()}`,
+    `Attachments: ${CATALOG_ATTACHMENTS.join(", ")}`,
     ``,
     body.trim(),
     ``,
@@ -439,7 +437,7 @@ async function hubspotPushEmailNote(
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        properties: { hs_note_body: emailNoteBody(subject, sentAtMs), hs_timestamp: sentAtMs },
+        properties: { hs_note_body: emailCopyText(subject, body, comp?.email ?? "", sentAtMs), hs_timestamp: sentAtMs },
         associations: [{ to: { id: hsId }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 190 }] }],
       }),
     });
@@ -473,7 +471,7 @@ async function hubspotPushBulkEmailNotes(
     }
     inputs.push(emailEngagementInput(hsId, subject, body, byId.get(companyId)?.email ?? "", sentAtMs));
     noteInputs.push({
-      properties: { hs_note_body: emailNoteBody(subject, sentAtMs), hs_timestamp: sentAtMs },
+      properties: { hs_note_body: emailCopyText(subject, body, byId.get(companyId)?.email ?? "", sentAtMs), hs_timestamp: sentAtMs },
       associations: [{ to: { id: hsId }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 190 }] }],
     });
   }
@@ -661,7 +659,7 @@ async function hubspotRestoreFromNotes(
       if (!tag && !isLegacyEmail) continue;
       const emailTs = tag ? new Date(tag[1] as string).getTime() : n.ts;
       if (!emailTs || isNaN(emailTs)) continue;
-      const subjectMatch = n.body.match(/subject:\s*(.+?)\s*\[dialer-emailed:/);
+      const subjectMatch = n.body.match(/^Subject:\s*(.+)$/m) ?? n.body.match(/subject:\s*(.+?)\s*\[dialer-emailed:/);
       const legacySubject = n.body.match(/outcome:\s*emailed via Gmail\s*—\s*(.+)$/);
       const subject = (subjectMatch?.[1] ?? legacySubject?.[1] ?? "")
         .replace(/\[dialer-[^\]]+\]/g, "").trim().slice(0, 300);

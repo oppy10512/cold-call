@@ -3,8 +3,8 @@
 # Single-container build: installs dependencies, builds the React client,
 # and runs the HTTP server (server/src/index.ts), which serves the client
 # and the /actions API from one process. All app files are plain files —
-# the only binary in the repo is the 16K icon.webp, so there is no
-# base64 decode step (unlike the Dental Supply USA deploy).
+# catalog PDFs are stored base64 under server/catalogs/ (UTF-8 snapshot
+# push) and decoded by the server on download.
 #
 # Northflank: build from this Dockerfile, expose port 8080 (or set PORT).
 # Data note: attach a persistent volume and set DATABASE_PATH to a file on

@@ -70,29 +70,73 @@ const VOICEMAIL_PITCH =
 // Brian asked for Gmail specifically, not the device's default mail app.
 // Gmail's web compose URL pre-fills recipient, subject, and body; Brian
 // reviews it in Gmail and hits Send there.
-function defaultEmailSubject(company: Pick<Company, "name">): string {
-  return `Dental Supply USA — implant & bone graft pricing for ${company.name}`;
-}
+const INTRO_SUBJECT = "Dental Supply USA \u2014 introduction, implants & bone graft pricing";
 
-function defaultEmailBody(company: Pick<Company, "name" | "dentist">): string {
-  const greeting =
-    company.dentist && company.dentist !== "not found"
-      ? `Hi ${company.name} team,`
-      : `Hi ${company.name} team,`;
+// Brian's locked catalog order (Alta Dental draft, Dec 17, 2026). Gmail
+// compose URLs cannot attach files, so the dialer serves the real
+// both-numbers PDFs for download and Brian attaches them in Gmail in
+// this order before hitting Send.
+const CATALOGS = [
+  { name: "Dental Supply USA sp - AlloBone Plus Special Pricing.pdf", href: "/catalogs/1" },
+  { name: "Dental Supply USA Catalog full 2026.pdf", href: "/catalogs/2" },
+  { name: "Implant-catalog.pdf", href: "/catalogs/3" },
+] as const;
+
+function introBody(greeting: string): string {
   return [
     greeting,
     "",
-    "Hi, this is Brian with Dental Supply USA here in Orange County. We supply dental practices with implants and bone grafting materials — the IZEN implant system, and AlloGraft Plus bone graft material — at professional pricing, usually well under what the big-name reps charge.",
+    "Brian Oppenheimer with Dental Supply USA. We supply bone grafting materials practices need after extractions \u2014 AlloBone Plus, AlloMix, SurFuse and membranes \u2014 plus IZEN/ZENEX implants as a backup line.",
     "",
-    "I'm not asking you to switch your whole system on one call. I'd just like to send over our catalog and pricing, and if it beats what you're paying now, we earn a shot at your next case.",
+    "Retail pricing is in the attached catalogs, and bulk pricing is flexible. I attached our implant catalog, 2026 biologics catalog, and AlloBone special pricing \u2014 three catalogs in one.",
     "",
-    "Who handles the ordering for implants and grafting materials at your office? Happy to send our catalog and pricing to the right person.",
+    "Happy to quote what you use most, no pressure.",
     "",
-    "Thanks,",
-    "Brian",
+    "Brian M Oppenheimer",
+    "Dental Supply USA",
+    "909-255-6822",
+    "4dentalsupply.usa@gmail.com",
+    "",
+    "Mitchell Kim",
     "Dental Supply USA",
     "714-864-1791",
+    "4dentalsupply.usa@gmail.com",
   ].join("\n");
+}
+
+function defaultEmailSubject(_company?: Pick<Company, "name">): string {
+  return INTRO_SUBJECT;
+}
+
+function defaultEmailBody(company: Pick<Company, "name" | "dentist">): string {
+  return introBody(`Hi ${company.name} team,`);
+}
+
+function CatalogAttachStep() {
+  return (
+    <div className="mt-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] p-3">
+      <p className="text-sm font-extrabold">Step 1 \u2014 download the 3 catalogs</p>
+      <p className="mt-1 text-sm text-[var(--dim)]">
+        Gmail can&apos;t attach them automatically. Download all 3, then in Gmail attach them in this exact order before you hit Send:
+      </p>
+      <ol className="mt-2 space-y-2">
+        {CATALOGS.map((c, i) => (
+          <li key={c.name}>
+            <a
+              href={c.href}
+              download={c.name}
+              aria-label={`Download catalog ${i + 1} of 3: ${c.name}`}
+              className="flex min-h-12 items-center gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm font-bold"
+            >
+              <Download className="h-5 w-5 shrink-0" aria-hidden />
+              <span className="min-w-0 break-words">{i + 1}. {c.name}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-sm font-extrabold">Step 2 \u2014 open Gmail compose below, attach the 3 catalogs in that order, then Send.</p>
+    </div>
+  );
 }
 
 function gmailComposeUrl(to: string, subject: string, body: string): string {
@@ -118,24 +162,11 @@ function gmailBccUrl(bccList: string[], subject: string, body: string): string {
 }
 
 function bulkEmailSubject(): string {
-  return "Dental Supply USA — implant & bone graft pricing";
+  return INTRO_SUBJECT;
 }
 
 function bulkEmailBody(): string {
-  return [
-    "Hi there,",
-    "",
-    "This is Brian with Dental Supply USA here in Orange County. We supply dental practices with implants and bone grafting materials — the IZEN implant system, and AlloGraft Plus bone graft material — at professional pricing, usually well under what the big-name reps charge.",
-    "",
-    "I'm not asking you to switch your whole system on one email. I'd just like to send over our catalog and pricing, and if it beats what you're paying now, we earn a shot at your next case.",
-    "",
-    "Who handles the ordering for implants and grafting materials at your office? Happy to send our catalog and pricing to the right person — just reply to this email.",
-    "",
-    "Thanks,",
-    "Brian",
-    "Dental Supply USA",
-    "714-864-1791",
-  ].join("\n");
+  return introBody("Hi there,");
 }
 
 function personalizedFromBulk(
@@ -435,8 +466,8 @@ function EmailComposer({
     onLogEmail(company.id, subject.trim(), body);
     setNote(
       where === "tab"
-        ? `Gmail opened in a new tab to ${company.email} with the pitch filled in — just review it and hit Send in Gmail. Logged here as emailed.`
-        : `Gmail is opening in this window to ${company.email} with the pitch filled in — review it and hit Send in Gmail. Use Back to return to your list. Logged here as emailed.`,
+        ? `Gmail opened in a new tab to ${company.email} with the intro filled in — attach the 3 catalogs in order, then hit Send in Gmail. Logged here as emailed.`
+        : `Gmail is opening in this window to ${company.email} with the intro filled in — attach the 3 catalogs in order, then hit Send in Gmail. Use Back to return to your list. Logged here as emailed.`,
     );
   };
 
@@ -475,7 +506,7 @@ function EmailComposer({
       {open && (
         <div className="p-3 pt-2">
           <p className="text-sm text-[var(--dim)]">
-            Opens <strong>Gmail</strong> (not your mail app) with everything filled in. Edit anything here first — Gmail will use exactly what's below.
+            Same intro as sending through Muse. Edit anything here first — Gmail will use exactly what's below, then attach the 3 catalogs in Gmail.
           </p>
           <label htmlFor={`email-to-${company.id}`} className="mt-3 block text-sm font-bold">To</label>
           <input id={`email-to-${company.id}`} value={company.email} readOnly className="mt-1 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-sm" />
@@ -487,7 +518,7 @@ function EmailComposer({
             onChange={(e) => setSubject(e.target.value)}
             className="mt-1 w-full rounded-[var(--radius)] border border-[var(--border)] px-3 py-2.5"
           />
-          <label htmlFor={`email-body-${company.id}`} className="mt-3 block text-sm font-bold">Message — your friendly pitch, ready to send</label>
+          <label htmlFor={`email-body-${company.id}`} className="mt-3 block text-sm font-bold">Message — the intro, ready to send</label>
           <textarea
             id={`email-body-${company.id}`}
             value={body}
@@ -495,13 +526,14 @@ function EmailComposer({
             rows={11}
             className="mt-1 w-full rounded-[var(--radius)] border border-[var(--border)] px-3 py-2.5 text-[15px] leading-relaxed"
           />
+          <CatalogAttachStep />
           <button
             type="button"
             onClick={openGmail}
             aria-label={`Open Gmail to email ${company.name}`}
             className="mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-4 text-lg font-extrabold text-[var(--on-accent)] active:opacity-90"
           >
-            <Send className="h-6 w-6" aria-hidden /> Open in Gmail — review &amp; send
+            <Send className="h-6 w-6" aria-hidden /> Step 2: Open Gmail compose — attach 3 catalogs &amp; send
           </button>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => void copyText("email", company.email)} aria-label={`Copy email address for ${company.name}`} className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-semibold">
@@ -528,22 +560,26 @@ function EmailIconButton({
   company: Company;
   onLogEmail: (companyId: number, subject: string, body: string) => void;
 }) {
+  const [open, setOpen] = useState(false);
   if (!company.email.trim()) return null;
-  const subject = defaultEmailSubject(company);
   return (
-    <button
-      type="button"
-      aria-label={`Email ${company.name} at ${company.email} with Gmail`}
-      title={`Email with Gmail — ${company.email}`}
-      onClick={() => {
-        const body = defaultEmailBody(company);
-        openExternal(gmailComposeUrl(company.email.trim(), subject, body));
-        onLogEmail(company.id, subject, body);
-      }}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
-    >
-      <Mail className="h-5 w-5" aria-hidden />
-    </button>
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={`Email ${company.name} at ${company.email} with Gmail`}
+        title={`Email with Gmail — ${company.email}`}
+        onClick={() => setOpen((v) => !v)}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+      >
+        <Mail className="h-5 w-5" aria-hidden />
+      </button>
+      {open && (
+        <div className="order-last w-full basis-full">
+          <EmailComposer company={company} onLogEmail={onLogEmail} />
+        </div>
+      )}
+    </>
   );
 }
 
@@ -1018,45 +1054,16 @@ export function App() {
   // Send there; the run then continues from the next batch/practice.
   const startBulkRunAll = () => {
     const list = notEmailedList;
-    const mode = bulkMode;
     setShowBulk(true);
     setBulkScope("not_emailed");
     setBulkStarted(true);
-    if (list.length === 0) {
-      setBulkBccBatch(0);
-      setBulkPersonalIdx(0);
-      setBulkSentCount(0);
-      setBulkNote("No practices with an email yet — add an email address to a practice first, then Send All can start.");
-      return;
-    }
-    const subject = bulkSubject.trim();
-    if (mode === "personal") {
-      const first = list[0];
-      if (!first) return;
-      const personal = personalizedFromBulk(subject, bulkBody, first);
-      logEmailMut.mutate({ companyId: first.id, subject: personal.subject, body: personal.body });
-      const where = openExternal(gmailComposeUrl(first.email.trim(), personal.subject, personal.body));
-      setBulkBccBatch(0);
-      setBulkPersonalIdx(1);
-      setBulkSentCount(1);
-      setBulkNote(
-        where === "tab"
-          ? `Bulk run started — Gmail opened in a new tab for ${first.name} (1 of ${list.length}). Review it and hit Send in Gmail, then come back and tap the next practice button to keep the run going.`
-          : `Bulk run started — Gmail is opening here for ${first.name} (1 of ${list.length}). Hit Send in Gmail, then use Back to return and keep the run going.`,
-      );
-      return;
-    }
-    const batch = list.slice(0, BCC_BATCH_SIZE);
-    const totalBatches = Math.max(1, Math.ceil(list.length / BCC_BATCH_SIZE));
-    logBulkMut.mutate({ companyIds: batch.map((c) => c.id), subject, body: bulkBody });
-    const where = openExternal(gmailBccUrl(batch.map((c) => c.email.trim()), subject, bulkBody));
-    setBulkBccBatch(1);
+    setBulkBccBatch(0);
     setBulkPersonalIdx(0);
-    setBulkSentCount(batch.length);
+    setBulkSentCount(0);
     setBulkNote(
-      where === "tab"
-        ? `Bulk run started — Gmail opened in a new tab with batch 1 of ${totalBatches} (${batch.length} practices in BCC). Review it and hit Send in Gmail, then come back and tap Continue for the next batch.`
-        : `Bulk run started — Gmail is opening here with batch 1 of ${totalBatches} (${batch.length} practices in BCC). Hit Send in Gmail, then use Back to return for the next batch.`,
+      list.length === 0
+        ? "No practices with an email yet \u2014 add an email address to a practice first, then Send All can start."
+        : `Step 1: download the 3 catalogs below. Step 2: tap the send button to open Gmail with the intro filled in, attach all 3 catalogs in order, then hit Send in Gmail. ${list.length} not-yet-emailed practices queued, no duplicates.`,
     );
   };
 
@@ -1578,6 +1585,7 @@ export function App() {
                     </p>
                   ) : (
                     <>
+                      <CatalogAttachStep />
                       <label htmlFor="bulk-subject" className="mt-4 block text-sm font-bold">Subject</label>
                       <input
                         id="bulk-subject"
@@ -1587,7 +1595,7 @@ export function App() {
                         className="mt-1 w-full rounded-[var(--radius)] border border-[var(--border)] px-3 py-2.5"
                       />
                       <label htmlFor="bulk-body" className="mt-3 block text-sm font-bold">
-                        Message — your implant pitch
+                        Message — the intro
                         {bulkMode === "personal" && <span className="font-normal text-[var(--dim)]"> (greeting auto-personalizes per practice)</span>}
                       </label>
                       <textarea
@@ -1618,8 +1626,8 @@ export function App() {
                                 setBulkSentCount((n) => n + batch.length);
                                 setBulkNote(
                                   where === "tab"
-                                    ? `Gmail opened in a new tab with ${batch.length} practices in BCC — review it and hit Send in Gmail, then come back for the next batch.`
-                                    : `Gmail is opening here with ${batch.length} practices in BCC — hit Send in Gmail, then use Back to return for the next batch.`,
+                                    ? `Gmail opened in a new tab with ${batch.length} practices in BCC — attach the 3 catalogs in order and hit Send in Gmail, then come back for the next batch.`
+                                    : `Gmail is opening here with ${batch.length} practices in BCC — attach the 3 catalogs in order, hit Send in Gmail, then use Back to return for the next batch.`,
                                 );
                                 setBulkBccBatch((b) => b + 1);
                               }}
@@ -1671,7 +1679,7 @@ export function App() {
                                   handleLogEmail(c.id, subject, body);
                                   setBulkStarted(true);
                                   setBulkSentCount((n) => n + 1);
-                                  setBulkNote(where === "tab" ? `Gmail opened for ${c.name} — review & Send in Gmail, then tap Next here.` : `Gmail opening for ${c.name} — Send in Gmail, then Back to continue.`);
+                                  setBulkNote(where === "tab" ? `Gmail opened for ${c.name} — attach the 3 catalogs in order & Send in Gmail, then tap Next here.` : `Gmail opening for ${c.name} — attach the 3 catalogs in order, Send in Gmail, then Back to continue.`);
                                   setBulkPersonalIdx((i) => i + 1);
                                 }}
                                 aria-label={`Continue bulk run, open Gmail to email ${currentPersonal.name}, number ${bulkPersonalIdx + 1} of ${bulkList.length}, and advance to next in sequence`}
@@ -2333,7 +2341,7 @@ export function App() {
               <ul className="mt-2 divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
                 {visibleList.map((c) => (
                   <li key={c.id}>
-                    <div className="flex items-center gap-3 px-3 py-3">
+                    <div className="flex flex-wrap items-center gap-3 px-3 py-3">
                       <button
                         type="button"
                         onClick={() => {

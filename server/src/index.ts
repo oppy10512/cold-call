@@ -15,7 +15,7 @@
 //   were written against; no dialer action calls it, so the stub simply
 //   reports failure if anything ever does.
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { Actions } from "./actions";
 import { getDb, DATABASE_PATH } from "./db";
@@ -85,12 +85,40 @@ function serveStatic(pathname: string): Response {
   return new Response("Client not built. Run: bun run build", { status: 503 });
 }
 
+
+// Catalog PDFs, served for the email attach step. Stored base64 (the
+// GitHub snapshot push is UTF-8 only) and decoded on request; download
+// filename is Brian's exact Alta-order name.
+const CATALOG_FILES: Record<string, string> = {
+  "1": "Dental Supply USA sp - AlloBone Plus Special Pricing.pdf",
+  "2": "Dental Supply USA Catalog full 2026.pdf",
+  "3": "Implant-catalog.pdf",
+};
+function serveCatalog(id: string): Response {
+  const name = CATALOG_FILES[id];
+  if (!name) return new Response("Not found", { status: 404 });
+  const b64Path = join(import.meta.dir, "..", "catalogs", `catalog-${id}.b64`);
+  if (!existsSync(b64Path)) return new Response("Catalog missing", { status: 500 });
+  const bytes = Buffer.from(readFileSync(b64Path, "utf8"), "base64");
+  return new Response(bytes, {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${name}"`,
+      "Content-Length": String(bytes.length),
+    },
+  });
+}
+
 const server = Bun.serve({
   port: PORT,
   hostname: "0.0.0.0",
   idleTimeout: 120,
   async fetch(req) {
     const url = new URL(req.url);
+    const catalogMatch = url.pathname.match(/^\/catalogs\/([123])$/);
+    if ((req.method === "GET" || req.method === "HEAD") && catalogMatch) {
+      return serveCatalog(catalogMatch[1] as string);
+    }
     if (url.pathname === "/healthz") {
       return Response.json({ ok: true, service: "cold-call-dialer" });
     }
