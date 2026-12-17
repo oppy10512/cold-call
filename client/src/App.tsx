@@ -931,9 +931,12 @@ export function App() {
     if (focusId != null) {
       return companies.find((c) => c.id === focusId) ?? null;
     }
+    // Up Next is only a queue-eligible untouched practice: server
+    // grouping excludes every duplicate variant of a called/emailed
+    // practice and queues untouched groups exactly once.
     return (
       queue.find(
-        (c) => !sessionDone.includes(c.id) && c.status !== "do_not_call",
+        (c) => !sessionDone.includes(c.id) && c.queueEligible && c.status === "new",
       ) ?? null
     );
   }, [queue, companies, sessionDone, focusId]);
@@ -950,6 +953,8 @@ export function App() {
     return queue.filter((c) => {
       if (statusFilter === "callback") {
         if (c.status !== "callback" && !reminderCompanyIds.has(c.id)) return false;
+      } else if (statusFilter === "new") {
+        if (!c.queueEligible) return false;
       } else if (statusFilter !== "all" && c.status !== statusFilter) return false;
       if (city !== "all" && c.city !== city) return false;
       if (

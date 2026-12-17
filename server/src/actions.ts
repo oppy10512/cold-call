@@ -49,6 +49,8 @@ const companyShape = z.object({
   lastOutcome: outcomeEnum.nullable(),
   emailCount: z.number(),
   lastEmailedAt: z.string().nullable(),
+  queueEligible: z.boolean(),
+  alreadyContacted: z.boolean(),
 });
 
 const reminderShape = z.object({
@@ -116,6 +118,107 @@ const OUTCOME_TO_STATUS: Record<
 
 function digits(phone: string): string {
   return phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+}
+
+// --- Practice identity grouping (duplicate-proof queue) ---
+// Same practice can exist as seed + HubSpot rows with variant name,
+// address, phone, or email (e.g. Alice P. Moran / Wright Perio, same
+// phone+address; Amir Mozafari / Talega). Union rows sharing normalized
+// phone, email, name, street address+city, or a strong name-token match
+// in the same city. If ANY variant was called/emailed/callback/etc.,
+// the whole group leaves the to-call queue. Untouched groups queue
+// exactly one representative. Nothing is deleted.
+type IdentityRow = {
+  id: number; name: string; address: string; city: string;
+  phone: string; email: string; dentist?: string;
+};
+const NAME_STOP = new Set(["dental","dentistry","dentist","dds","dmd","apc","inc","llc","corp","corporation","group","center","centre","clinic","office","family","cosmetic","general","periodontics","periodontist","implants","implant","orthodontics","endodontics","oral","surgery","care","studio","associates","and","the","of","dr","doctor"]);
+function normText(s: string): string {
+  return s.toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+}
+function nameTokens(s: string): string[] {
+  return normText(s).split(" ").filter((t) => t.length > 1 && !NAME_STOP.has(t));
+}
+function normName(s: string): string { return nameTokens(s).join(" "); }
+function normAddress(s: string): string {
+  const t = normText(s)
+    .replace(/\b(suite|ste|unit|apt|#)\s*[a-z0-9-]+\b/g, " ")
+    .replace(/\b(street|st)\b/g, "st").replace(/\b(avenue|ave)\b/g, "ave")
+    .replace(/\b(boulevard|blvd)\b/g, "blvd").replace(/\b(parkway|pkwy)\b/g, "pkwy")
+    .replace(/\b(road|rd)\b/g, "rd").replace(/\b(drive|dr)\b/g, "dr")
+    .replace(/\b(lane|ln)\b/g, "ln").replace(/\b(court|ct)\b/g, "ct")
+    .replace(/\s+/g, " ").trim();
+  // Street number + street name only (drop trailing city/state/zip text).
+  const m = t.match(/^(\d+)\s+([a-z0-9 ]+?)(?:\s+(?:st|ave|blvd|pkwy|rd|dr|ln|ct|way|pl|hwy)\b|$)/);
+  return m ? `${m[1]} ${(m[2] ?? "").trim()}` : t;
+}
+function identityKeys(c: IdentityRow): string[] {
+  // Composite keys only: a shared central phone/email or shared
+  // building address alone must not chain distinct practices into
+  // one group and drop them from Brian's queue.
+  const keys: string[] = [];
+  const p = digits(c.phone), e = c.email.trim().toLowerCase();
+  const n = normName(c.name), a = normAddress(c.address), city = normText(c.city);
+  if (n) keys.push(`name:${n}`);
+  if (p.length >= 7 && a && /\d/.test(a)) keys.push(`phoneaddr:${p}|${a}`);
+  if (p.length >= 7 && e.includes("@")) keys.push(`phoneemail:${p}|${e}`);
+  if (e.includes("@") && a && /\d/.test(a)) keys.push(`emailaddr:${e}|${a}`);
+  if (p.length >= 7 && n) keys.push(`phonename:${p}|${n}`);
+  if (e.includes("@") && n) keys.push(`emailname:${e}|${n}`);
+  if (a && /\d/.test(a) && city && n) keys.push(`addrname:${a}|${city}|${n}`);
+  return keys;
+}
+function strongNameMatch(a: IdentityRow, b: IdentityRow): boolean {
+  if (normText(a.city) !== normText(b.city) || !a.city) return false;
+  const ta = new Set(nameTokens(a.name)), tb = new Set(nameTokens(b.name));
+  if (!ta.size || !tb.size) return false;
+  const shared = [...ta].filter((t) => tb.has(t));
+  // e.g. "Alice Moran Periodontics" vs "Alice P Moran": 2 shared
+  // distinctive tokens covering most of the shorter name.
+  const corroborated =
+    (digits(a.phone).length >= 7 && digits(a.phone) === digits(b.phone)) ||
+    (a.email.includes("@") && a.email.toLowerCase() === b.email.toLowerCase()) ||
+    (normAddress(a.address) !== "" && normAddress(a.address) === normAddress(b.address));
+  return corroborated && shared.length >= 2 && shared.length >= Math.min(ta.size, tb.size) - 1;
+}
+function groupPractices<T extends IdentityRow>(rows: T[]): Map<number, T[]> {
+  const parent = new Map<number, number>(rows.map((r) => [r.id, r.id]));
+  const find = (x: number): number => {
+    let r = x; while (parent.get(r) !== r) r = parent.get(r) as number;
+    let y = x; while (parent.get(y) !== r) { const n = parent.get(y) as number; parent.set(y, r); y = n; }
+    return r;
+  };
+  const union = (a: number, b: number) => { const ra = find(a), rb = find(b); if (ra !== rb) parent.set(rb, ra); };
+  const byKey = new Map<string, number>();
+  for (const r of rows) for (const k of identityKeys(r)) {
+    const prev = byKey.get(k); if (prev != null) union(prev, r.id); else byKey.set(k, r.id);
+  }
+  // Strong name-token variants in same city (bounded: bucket by city).
+  const byCity = new Map<string, T[]>();
+  for (const r of rows) { const c = normText(r.city); if (c) byCity.set(c, [...(byCity.get(c) ?? []), r]); }
+  for (const bucket of byCity.values())
+    for (let i = 0; i < bucket.length; i++)
+      for (let j = i + 1; j < bucket.length; j++) {
+        const a = bucket[i], b = bucket[j];
+        if (a && b && find(a.id) !== find(b.id) && strongNameMatch(a, b)) union(a.id, b.id);
+      }
+  const groups = new Map<number, T[]>();
+  for (const r of rows) { const root = find(r.id); groups.set(root, [...(groups.get(root) ?? []), r]); }
+  return groups;
+}
+// Score a HubSpot company against a local row for sync merging.
+function identityScore(
+  hs: { name: string; phone: string; address: string; city: string; email: string },
+  local: IdentityRow,
+): number {
+  let s = 0;
+  if (normName(hs.name) && normName(hs.name) === normName(local.name)) s += 50;
+  else if (strongNameMatch(hs as IdentityRow, local)) s += 30;
+  if (digits(hs.phone).length >= 7 && digits(hs.phone) === digits(local.phone)) s += 40;
+  if (hs.email.includes("@") && hs.email.toLowerCase() === local.email.trim().toLowerCase()) s += 40;
+  if (normAddress(hs.address) && normAddress(hs.address) === normAddress(local.address)) s += 30;
+  if (normText(hs.city) && normText(hs.city) === normText(local.city)) s += 5;
+  return s;
 }
 
 // Duplicate key: same practice name + same phone + same street address
@@ -811,6 +914,23 @@ export const Actions = {
         .where(isNull(schema.reminders.doneAt))
         .orderBy(asc(schema.reminders.dueAt));
       const companyById = new Map(rows.map((r) => [r.id, r]));
+      // Duplicate-proof queue: group practice variants; contacted
+      // groups (any status/call/email/reminder) are all ineligible,
+      // untouched groups queue exactly one representative.
+      const reminderCompanyIds = new Set(reminderRows.map((r) => r.companyId));
+      const queueEligible = new Set<number>();
+      const alreadyContacted = new Set<number>();
+      for (const group of groupPractices(rows).values()) {
+        const contacted = group.some((r) =>
+          r.status !== "new" || (counts.get(r.id) ?? 0) > 0 ||
+          (emailCounts.get(r.id) ?? 0) > 0 || reminderCompanyIds.has(r.id));
+        if (contacted) { for (const r of group) alreadyContacted.add(r.id); continue; }
+        const rep = [...group].sort((a, b) =>
+          Number(Boolean(b.email)) - Number(Boolean(a.email)) ||
+          Number(Boolean(b.hubspotId)) - Number(Boolean(a.hubspotId)) ||
+          a.id - b.id)[0];
+        if (rep) queueEligible.add(rep.id);
+      }
 
       return {
         reminders: reminderRows.flatMap((r) => {
@@ -844,10 +964,12 @@ export const Actions = {
           lastEmailedAt: lastEmailed.has(r.id)
             ? new Date(lastEmailed.get(r.id) as number).toISOString()
             : null,
+          queueEligible: queueEligible.has(r.id),
+          alreadyContacted: alreadyContacted.has(r.id),
         })),
         stats: {
           total: rows.length,
-          remaining: rows.filter((r) => r.status === "new").length,
+          remaining: queueEligible.size,
           calledToday,
           callbacks: reminderRows.length,
           interested: rows.filter((r) => r.status === "interested").length,
@@ -1443,15 +1565,12 @@ export const Actions = {
       }
       const db = ctx.db<typeof schema>();
       try {
+        // Mutable local list: maps/scores update as rows merge/insert
+        // during this sync, so duplicate seed/HubSpot variants never
+        // stale-match or rename the wrong row (Moran/Wright bug: a
+        // by-phone map overwrote Moran with Wright, HubSpot Moran
+        // renamed the Wright row, seed Moran stayed "new" in queue).
         const existing = await db.select().from(schema.companies);
-        const byHubspotId = new Map(
-          existing
-            .filter((c) => c.hubspotId)
-            .map((c) => [c.hubspotId as string, c]),
-        );
-        const byPhone = new Map(
-          existing.map((c) => [digits(c.phone), c]),
-        );
 
         let after: string | undefined;
         let upserted = 0;
@@ -1498,30 +1617,49 @@ export const Actions = {
               zip: (p.zip ?? "").trim(),
               email: (p.email ?? "").trim().toLowerCase(),
             };
-            const match =
-              byHubspotId.get(item.id) ?? byPhone.get(digits(phone));
+            // Exact HubSpot id first; otherwise best identity score.
+            // A row already linked to a different HubSpot company is
+            // never stolen/renamed. Phone alone (40) is not enough
+            // when names/addresses disagree — need a corroborating
+            // name/email/address signal, or a unique phone.
+            let match = existing.find((c) => c.hubspotId === item.id);
+            if (!match) {
+              const phoneOwners = existing.filter(
+                (c) => digits(c.phone) === digits(phone) && digits(phone).length >= 7);
+              let best: (typeof existing)[number] | undefined, bestScore = 0;
+              for (const c of existing) {
+                if (c.hubspotId && c.hubspotId !== item.id) continue;
+                const score = identityScore(fields, c);
+                if (score > bestScore) { bestScore = score; best = c; }
+              }
+              if (best && (bestScore >= 70 || (bestScore >= 40 && phoneOwners.length === 1)))
+                match = best;
+            }
             if (match) {
-              await db
-                .update(schema.companies)
-                .set({
-                  hubspotId: fields.hubspotId,
-                  name: fields.name,
-                  phone: fields.phone,
-                  address: fields.address || match.address,
-                  city: fields.city || match.city,
-                  state: fields.state || match.state,
-                  zip: fields.zip || match.zip,
-                  email: fields.email || match.email,
-                })
+              const merged = {
+                hubspotId: fields.hubspotId,
+                // Never rename a row to a different practice name on
+                // a weak match; exact-name matches keep HubSpot name.
+                name: normName(fields.name) === normName(match.name) ? fields.name : match.name,
+                phone: fields.phone,
+                address: fields.address || match.address,
+                city: fields.city || match.city,
+                state: fields.state || match.state,
+                zip: fields.zip || match.zip,
+                email: fields.email || match.email,
+              };
+              await db.update(schema.companies).set(merged)
                 .where(eq(schema.companies.id, match.id));
+              Object.assign(match, merged);
             } else {
-              await db.insert(schema.companies).values({
+              const inserted = await db.insert(schema.companies).values({
                 ...fields,
                 dentist: "",
                 specialty: "",
                 status: "new",
                 createdAt: Date.now(),
-              });
+              }).returning();
+              if (inserted[0]) existing.push(inserted[0]);
             }
             upserted++;
           }
