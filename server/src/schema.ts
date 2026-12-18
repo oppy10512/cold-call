@@ -46,6 +46,10 @@ export const companies = sqliteTable("companies", {
   email: text("email").notNull().default(""),
   status: text("status", { enum: COMPANY_STATUSES }).notNull().default("new"),
   lastCalledAt: integer("last_called_at"),
+  // Skip button: Brian deferred this practice without logging a call
+  // or note; it stays "new" and sorts after un-skipped queue entries,
+  // so it comes back later. Cleared when a call is logged.
+  skippedAt: integer("skipped_at"),
   createdAt: integer("created_at").notNull(),
 });
 

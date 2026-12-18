@@ -50,6 +50,7 @@ const companyShape = z.object({
   emailCount: z.number(),
   lastEmailedAt: z.string().nullable(),
   queueEligible: z.boolean(),
+  skippedAt: z.string().nullable(),
   alreadyContacted: z.boolean(),
   // True when this company's normalized email came back
   // returned/undeliverable — excluded from every Send All queue (and
@@ -1193,6 +1194,7 @@ export const Actions = {
             ? new Date(lastEmailed.get(r.id) as number).toISOString()
             : null,
           queueEligible: queueEligible.has(r.id),
+          skippedAt: r.skippedAt ? new Date(r.skippedAt).toISOString() : null,
           alreadyContacted: alreadyContacted.has(r.id),
           emailBounced: bouncedEmailSet.has(emailKey(r.email)),
         })),
@@ -1237,7 +1239,7 @@ export const Actions = {
       });
       await db
         .update(schema.companies)
-        .set({ status: OUTCOME_TO_STATUS[args.outcome], lastCalledAt: now })
+        .set({ status: OUTCOME_TO_STATUS[args.outcome], lastCalledAt: now, skippedAt: null })
         .where(eq(schema.companies.id, args.companyId));
       if (args.reminderDueAt) {
         await db.insert(schema.reminders).values({
@@ -1598,6 +1600,22 @@ export const Actions = {
       await db
         .update(schema.companies)
         .set({ status: args.status })
+        .where(eq(schema.companies.id, args.companyId));
+      ctx.invalidateQueries();
+      return { ok: true as const };
+    },
+  }),
+
+  skipCompany: defineAction({
+    description:
+      "Skip button: defer a company to later in the call queue without logging a call, changing its status, or writing any note (HubSpot untouched). It stays 'new'/queue-eligible and comes back after un-skipped practices; skipping again pushes it later still.",
+    request: z.object({ companyId: z.number().int().positive() }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      await db
+        .update(schema.companies)
+        .set({ skippedAt: Date.now() })
         .where(eq(schema.companies.id, args.companyId));
       ctx.invalidateQueries();
       return { ok: true as const };

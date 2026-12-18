@@ -34,7 +34,7 @@ function applyMigrations(sqlite: Database): void {
         // Re-running migrations on an existing database is expected:
         // CREATE TABLE for a table that already exists is a no-op for us.
         const msg = err instanceof Error ? err.message : String(err);
-        if (!/already exists/i.test(msg)) throw err;
+        if (!/already exists|duplicate column/i.test(msg)) throw err;
       }
     }
   }

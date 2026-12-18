@@ -851,6 +851,18 @@ export function App() {
     onError: (e) => setLogError(e instanceof Error ? e.message : String(e)),
   });
 
+  const skipMut = useMutation({
+    mutationFn: async (args: ApiRequest<typeof api, "skipCompany">) =>
+      await api.skipCompany(args),
+    onSuccess: () => {
+      setFocusId(null);
+      setOutcome(null);
+      setNote("");
+      invalidate();
+    },
+    onError: (e) => setLogError(e instanceof Error ? e.message : String(e)),
+  });
+
   const addMut = useMutation({
     mutationFn: async (args: ApiRequest<typeof api, "addCompany">) =>
       await api.addCompany(args),
@@ -1007,6 +1019,12 @@ export function App() {
       [...companies].sort(
         (a, b) =>
           STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
+          // Skipped practices come back after un-skipped ones,
+          // oldest skip first; skipping again pushes it later.
+          Number(Boolean(a.skippedAt)) - Number(Boolean(b.skippedAt)) ||
+          (a.skippedAt && b.skippedAt
+            ? a.skippedAt.localeCompare(b.skippedAt)
+            : 0) ||
           a.name.localeCompare(b.name),
       ),
     [companies],
@@ -2147,6 +2165,14 @@ export function App() {
                       >
                         <Check className="h-5 w-5" aria-hidden />
                         {logMut.isPending ? "Saving…" : "Log call & next"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={skipMut.isPending}
+                        onClick={() => skipMut.mutate({ companyId: upNext.id })}
+                        className="flex min-h-12 items-center justify-center rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 font-bold disabled:opacity-50"
+                      >
+                        {skipMut.isPending ? "Skipping…" : "Skip — come back later"}
                       </button>
                       {focusId != null && (
                         <button
